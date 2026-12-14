@@ -13,7 +13,8 @@ export type PublicPage =
   | 'gallery'
   | 'locations'
   | 'admissions'
-  | 'portal';
+  | 'portal'
+  | 'studio';
 
 export interface SiteConfig {
   collegeName: string;

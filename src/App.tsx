@@ -28,21 +28,47 @@ import type {
 } from './types/college';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
-import { AboutView, HomeView } from './components/PublicHomeAndAbout';
-import {
-  AdmissionsContactView,
-  GalleryView,
-  LocationsView,
-} from './components/PublicGalleryLocationsAdmissions';
+import { HomePage } from './components/pages/HomePage';
+import { AboutPage } from './components/pages/AboutPage';
+import { GalleryPage } from './components/pages/GalleryPage';
+import { LocationsPage } from './components/pages/LocationsPage';
+import { AdmissionsPage } from './components/pages/AdmissionsPage';
+import { ZelqaviStudioPage } from './components/pages/ZelqaviStudioPage';
 import { PortalLogin } from './components/PortalLogin';
 import { PortalShell } from './components/PortalShell';
 import { GuestExplorerView } from './components/GuestExplorerView';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { StartupSplash } from './components/StartupSplash';
 import { PublicSectionsView } from './components/PublicSectionsView';
+import { ZelqaviLuxuryCta } from './components/ZelqaviLuxuryCta';
+
+const PAGE_TO_HASH: Record<PublicPage, string> = {
+  home: '#home',
+  about: '#about',
+  sections: '#classes',
+  gallery: '#gallery',
+  locations: '#locations',
+  admissions: '#admissions',
+  portal: '#portal',
+  studio: '#zelqavi-web-studio',
+};
+
+function parseHashToPage(hash: string): PublicPage {
+  const clean = hash.replace(/^#/, '').toLowerCase().trim();
+  if (clean === 'about') return 'about';
+  if (clean === 'classes' || clean === 'sections') return 'sections';
+  if (clean === 'gallery') return 'gallery';
+  if (clean === 'locations') return 'locations';
+  if (clean === 'admissions') return 'admissions';
+  if (clean === 'portal') return 'portal';
+  if (clean === 'zelqavi-web-studio' || clean === 'studio') return 'studio';
+  return 'home';
+}
 
 export default function App() {
-  const [activePage, setActivePage] = useState<PublicPage>('home');
+  const [activePage, setActivePage] = useState<PublicPage>(() =>
+    typeof window !== 'undefined' ? parseHashToPage(window.location.hash) : 'home',
+  );
   const [siteConfig, setSiteConfig] = useState<SiteConfig>(DEFAULT_SITE_CONFIG);
   const [branches, setBranches] = useState<Branch[]>(DEFAULT_BRANCHES);
   const [gallery, setGallery] = useState<GalleryItem[]>(DEFAULT_GALLERY);
@@ -100,20 +126,31 @@ export default function App() {
     return unsub;
   }, [loadPublicContent]);
 
+  useEffect(() => {
+    const handleHashChange = () => {
+      setActivePage(parseHashToPage(window.location.hash));
+    };
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, []);
+
   useLayoutEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
   }, [activePage, guestMode, isPortalSignedIn]);
 
   const navigateToPage = useCallback((page: PublicPage) => {
     setActivePage(page);
+    const nextHash = PAGE_TO_HASH[page] || '#home';
+    if (typeof window !== 'undefined' && window.location.hash !== nextHash) {
+      window.history.pushState(null, '', nextHash);
+    }
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
   }, []);
 
   const enterGuestMode = useCallback(() => {
     setGuestMode(true);
-    setActivePage('portal');
-    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
-  }, []);
+    navigateToPage('portal');
+  }, [navigateToPage]);
 
   return (
     <ErrorBoundary>
@@ -158,7 +195,7 @@ export default function App() {
               transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
             >
               {activePage === 'home' && (
-                <HomeView
+                <HomePage
                   config={siteConfig}
                   notices={notices}
                   onNavigate={navigateToPage}
@@ -167,7 +204,7 @@ export default function App() {
               )}
 
               {activePage === 'about' && (
-                <AboutView
+                <AboutPage
                   config={siteConfig}
                   staffPublic={staffPublic}
                   onNavigate={navigateToPage}
@@ -191,16 +228,20 @@ export default function App() {
                 />
               )}
 
-              {activePage === 'gallery' && <GalleryView items={gallery} />}
+              {activePage === 'gallery' && <GalleryPage items={gallery} />}
 
-              {activePage === 'locations' && <LocationsView branches={branches} />}
+              {activePage === 'locations' && <LocationsPage branches={branches} />}
 
               {activePage === 'admissions' && (
-                <AdmissionsContactView
+                <AdmissionsPage
                   config={siteConfig}
                   branches={branches}
                   firebaseUser={firebaseUser}
                 />
+              )}
+
+              {activePage === 'studio' && (
+                <ZelqaviStudioPage onNavigate={navigateToPage} />
               )}
 
               {activePage === 'portal' && (
@@ -244,6 +285,8 @@ export default function App() {
                   />
                 )
               )}
+
+              <ZelqaviLuxuryCta />
             </motion.div>
           </AnimatePresence>
         </div>

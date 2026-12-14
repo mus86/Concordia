@@ -146,7 +146,16 @@ export function Footer({ config, onNavigate }: FooterProps) {
             © {new Date().getFullYear()} {config.collegeName}. All rights reserved.
           </p>
           <p className="font-semibold text-white">
-            Powered by Zelqavi Web Studio · CEO &amp; Founder: Muhammad Umar · College Director: {config.directorName || 'Shahzad'}
+            Powered by{' '}
+            <a
+              href="https://mus86.github.io/ZELQAVI/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline decoration-[#FFEAD5]/70 underline-offset-2 hover:text-[#FFEAD5]"
+            >
+              Zelqavi Web Studio
+            </a>{' '}
+            · CEO &amp; Founder: Muhammad Umar · College Director: {config.directorName || 'Shahzad'}
           </p>
         </div>
       </div>
