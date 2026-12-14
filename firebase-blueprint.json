@@ -1,0 +1,387 @@
+{
+  "entities": {
+    "SiteConfig": {
+      "title": "SiteConfig",
+      "description": "Public website CMS content for Concordia College Sahiwal.",
+      "type": "object",
+      "properties": {
+        "collegeName": { "type": "string", "maxLength": 120 },
+        "portalBrand": { "type": "string", "maxLength": 80 },
+        "tagline": { "type": "string", "maxLength": 180 },
+        "heroTitle": { "type": "string", "maxLength": 160 },
+        "heroSubtitle": { "type": "string", "maxLength": 400 },
+        "welcomeTitle": { "type": "string", "maxLength": 160 },
+        "welcomeMessage": { "type": "string", "maxLength": 2000 },
+        "principalName": { "type": "string", "maxLength": 100 },
+        "principalTitle": { "type": "string", "maxLength": 100 },
+        "principalMessage": { "type": "string", "maxLength": 2000 },
+        "principalPhoto": { "type": "string", "maxLength": 500 },
+        "directorName": { "type": "string", "maxLength": 100 },
+        "directorTitle": { "type": "string", "maxLength": 100 },
+        "directorMessage": { "type": "string", "maxLength": 1500 },
+        "directorPhoto": { "type": "string", "maxLength": 500 },
+        "vicePrincipalName": { "type": "string", "maxLength": 100 },
+        "vicePrincipalBio": { "type": "string", "maxLength": 1000 },
+        "vision": { "type": "string", "maxLength": 1200 },
+        "mission": { "type": "string", "maxLength": 1200 },
+        "history": { "type": "string", "maxLength": 2500 },
+        "admissionStatus": { "type": "string", "maxLength": 160 },
+        "contactPhone": { "type": "string", "maxLength": 60 },
+        "contactEmail": { "type": "string", "maxLength": 120 },
+        "whatsappNumber": { "type": "string", "maxLength": 40 },
+        "address": { "type": "string", "maxLength": 240 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["collegeName", "portalBrand", "tagline", "heroTitle", "principalName", "directorName", "updatedAt"]
+    },
+    "Branch": {
+      "title": "Branch",
+      "description": "Concordia College campus branch directory entry.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 140 },
+        "city": { "type": "string", "maxLength": 80 },
+        "region": { "type": "string", "maxLength": 80 },
+        "address": { "type": "string", "maxLength": 260 },
+        "phone": { "type": "string", "maxLength": 80 },
+        "email": { "type": "string", "maxLength": 120 },
+        "timings": { "type": "string", "maxLength": 100 },
+        "isMain": { "type": "boolean" },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "mapX": { "type": "number" },
+        "mapY": { "type": "number" },
+        "programs": { "type": "string", "maxLength": 240 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "city", "address", "phone", "lat", "lng", "createdAt"]
+    },
+    "GalleryItem": {
+      "title": "GalleryItem",
+      "description": "College photo gallery record.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 140 },
+        "album": { "type": "string", "maxLength": 80 },
+        "caption": { "type": "string", "maxLength": 360 },
+        "imageUrl": { "type": "string", "maxLength": 180000 },
+        "eventDate": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "album", "caption", "imageUrl", "createdAt"]
+    },
+    "Notice": {
+      "title": "Notice",
+      "description": "Public news, admission notice, or academic announcement.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 160 },
+        "category": { "type": "string", "maxLength": 60 },
+        "summary": { "type": "string", "maxLength": 1000 },
+        "publishedDate": { "type": "string", "maxLength": 40 },
+        "pinned": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "summary", "publishedDate", "createdAt"]
+    },
+    "StaffPublic": {
+      "title": "StaffPublic",
+      "description": "Publicly visible faculty and leadership profile.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 120 },
+        "designation": { "type": "string", "maxLength": 120 },
+        "department": { "type": "string", "maxLength": 100 },
+        "qualification": { "type": "string", "maxLength": 160 },
+        "bio": { "type": "string", "maxLength": 600 },
+        "photoUrl": { "type": "string", "maxLength": 120000 },
+        "category": { "type": "string", "enum": ["leadership", "faculty", "admin_staff"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "designation", "department", "qualification", "category", "createdAt"]
+    },
+    "Inquiry": {
+      "title": "Inquiry",
+      "description": "Public admission application or contact inquiry.",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "enum": ["admission_application", "admission_inquiry", "contact"] },
+        "applicantName": { "type": "string", "maxLength": 120 },
+        "guardianName": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 140 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "program": { "type": "string", "maxLength": 100 },
+        "year": { "type": "string", "maxLength": 40 },
+        "matricMarks": { "type": "string", "maxLength": 40 },
+        "branch": { "type": "string", "maxLength": 120 },
+        "message": { "type": "string", "maxLength": 1500 },
+        "status": { "type": "string", "enum": ["pending", "reviewed", "admitted", "archived"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["type", "applicantName", "phone", "status", "createdAt"]
+    },
+    "Section": {
+      "title": "Section",
+      "description": "Academic class and section (1st Year / 2nd Year).",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 60 },
+        "year": { "type": "string", "enum": ["1st Year", "2nd Year"] },
+        "stream": { "type": "string", "maxLength": 80 },
+        "room": { "type": "string", "maxLength": 40 },
+        "inchargeStaffId": { "type": "string", "maxLength": 80 },
+        "inchargeName": { "type": "string", "maxLength": 120 },
+        "teacherNames": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "year", "stream", "createdAt"]
+    },
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Authenticated user role binding mapped to Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 160 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["super_admin", "admin", "teacher", "incharge", "result_editor", "student"] },
+        "linkedEntityId": { "type": "string", "maxLength": 128 },
+        "sectionId": { "type": "string", "maxLength": 128 },
+        "assignedSections": { "type": "array" },
+        "credId": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "updatedAt"]
+    },
+    "PortalCredential": {
+      "title": "PortalCredential",
+      "description": "Salted credential hash for linking verified Google users to Student or Staff records.",
+      "type": "object",
+      "properties": {
+        "credType": { "type": "string", "enum": ["student", "staff"] },
+        "identifier": { "type": "string", "maxLength": 80 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["admin", "teacher", "incharge", "result_editor", "student"] },
+        "linkedEntityId": { "type": "string", "maxLength": 128 },
+        "sectionId": { "type": "string", "maxLength": 128 },
+        "assignedSections": { "type": "array" },
+        "salt": { "type": "string", "maxLength": 80 },
+        "passcodeHash": { "type": "string", "maxLength": 128 },
+        "claimedByUid": { "type": "string", "maxLength": 128 },
+        "claimedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["credType", "identifier", "displayName", "role", "linkedEntityId", "salt", "passcodeHash"]
+    },
+    "StudentRecord": {
+      "title": "StudentRecord",
+      "description": "Enrolled student record.",
+      "type": "object",
+      "properties": {
+        "studentCode": { "type": "string", "maxLength": 40 },
+        "rollNo": { "type": "string", "maxLength": 40 },
+        "name": { "type": "string", "maxLength": 120 },
+        "guardianName": { "type": "string", "maxLength": 120 },
+        "year": { "type": "string", "enum": ["1st Year", "2nd Year"] },
+        "sectionId": { "type": "string", "maxLength": 128 },
+        "sectionName": { "type": "string", "maxLength": 60 },
+        "stream": { "type": "string", "maxLength": 80 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 140 },
+        "address": { "type": "string", "maxLength": 240 },
+        "admissionDate": { "type": "string", "maxLength": 40 },
+        "photoUrl": { "type": "string", "maxLength": 120000 },
+        "uid": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["active", "inactive", "graduated"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentCode", "rollNo", "name", "year", "sectionId", "sectionName", "status", "createdAt"]
+    },
+    "StaffRecord": {
+      "title": "StaffRecord",
+      "description": "Internal staff, teacher, incharge, and result editor record.",
+      "type": "object",
+      "properties": {
+        "specialId": { "type": "string", "maxLength": 40 },
+        "name": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["admin", "teacher", "incharge", "result_editor"] },
+        "designation": { "type": "string", "maxLength": 120 },
+        "department": { "type": "string", "maxLength": 100 },
+        "qualification": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 140 },
+        "assignedSections": { "type": "array" },
+        "photoUrl": { "type": "string", "maxLength": 120000 },
+        "uid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["specialId", "name", "role", "designation", "department", "assignedSections", "createdAt"]
+    },
+    "AttendanceRecord": {
+      "title": "AttendanceRecord",
+      "description": "Daily attendance record for a student in a section.",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string", "maxLength": 20 },
+        "year": { "type": "string", "enum": ["1st Year", "2nd Year"] },
+        "sectionId": { "type": "string", "maxLength": 128 },
+        "studentId": { "type": "string", "maxLength": 128 },
+        "studentName": { "type": "string", "maxLength": 120 },
+        "rollNo": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["present", "absent", "late", "leave"] },
+        "remarks": { "type": "string", "maxLength": 200 },
+        "markedByUid": { "type": "string", "maxLength": 128 },
+        "markedByName": { "type": "string", "maxLength": 120 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["date", "year", "sectionId", "studentId", "studentName", "rollNo", "status", "markedByUid", "updatedAt"]
+    },
+    "LeaveApplication": {
+      "title": "LeaveApplication",
+      "description": "Student leave request routed to section Class Incharge and Admin.",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string", "maxLength": 128 },
+        "studentUid": { "type": "string", "maxLength": 128 },
+        "studentName": { "type": "string", "maxLength": 120 },
+        "rollNo": { "type": "string", "maxLength": 40 },
+        "year": { "type": "string", "enum": ["1st Year", "2nd Year"] },
+        "sectionId": { "type": "string", "maxLength": 128 },
+        "sectionName": { "type": "string", "maxLength": 60 },
+        "fromDate": { "type": "string", "maxLength": 20 },
+        "toDate": { "type": "string", "maxLength": 20 },
+        "reason": { "type": "string", "maxLength": 800 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "reviewedBy": { "type": "string", "maxLength": 120 },
+        "reviewNote": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentId", "studentName", "rollNo", "year", "sectionId", "fromDate", "toDate", "reason", "status", "createdAt"]
+    },
+    "ResultRecord": {
+      "title": "ResultRecord",
+      "description": "Subject-wise academic examination result card.",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string", "maxLength": 128 },
+        "studentName": { "type": "string", "maxLength": 120 },
+        "rollNo": { "type": "string", "maxLength": 40 },
+        "year": { "type": "string", "enum": ["1st Year", "2nd Year"] },
+        "sectionId": { "type": "string", "maxLength": 128 },
+        "sectionName": { "type": "string", "maxLength": 60 },
+        "examName": { "type": "string", "maxLength": 100 },
+        "subjects": { "type": "array" },
+        "totalMarks": { "type": "number" },
+        "obtainedMarks": { "type": "number" },
+        "percentage": { "type": "number" },
+        "grade": { "type": "string", "maxLength": 10 },
+        "position": { "type": "string", "maxLength": 30 },
+        "passed": { "type": "boolean" },
+        "remarks": { "type": "string", "maxLength": 400 },
+        "published": { "type": "boolean" },
+        "editorName": { "type": "string", "maxLength": 120 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentId", "studentName", "rollNo", "year", "sectionId", "examName", "subjects", "totalMarks", "obtainedMarks", "percentage", "grade", "passed", "published", "updatedAt"]
+    },
+    "SectionMessage": {
+      "title": "SectionMessage",
+      "description": "Real-time section-isolated chat message and announcement.",
+      "type": "object",
+      "properties": {
+        "sectionId": { "type": "string", "maxLength": 128 },
+        "senderUid": { "type": "string", "maxLength": 128 },
+        "senderName": { "type": "string", "maxLength": 120 },
+        "senderRole": { "type": "string", "maxLength": 40 },
+        "messageType": { "type": "string", "enum": ["text", "photo", "file", "link", "announcement"] },
+        "text": { "type": "string", "maxLength": 2000 },
+        "attachmentUrl": { "type": "string", "maxLength": 150000 },
+        "attachmentName": { "type": "string", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sectionId", "senderUid", "senderName", "senderRole", "messageType", "text", "createdAt"]
+    },
+    "NotificationItem": {
+      "title": "NotificationItem",
+      "description": "In-app notification for attendance, leave, results, or announcements.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 140 },
+        "body": { "type": "string", "maxLength": 400 },
+        "category": { "type": "string", "enum": ["attendance", "leave", "result", "announcement", "notice"] },
+        "targetScope": { "type": "string", "enum": ["all", "section", "user"] },
+        "targetSectionId": { "type": "string", "maxLength": 128 },
+        "targetUid": { "type": "string", "maxLength": 128 },
+        "readBy": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "body", "category", "targetScope", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/siteConfig/{configId}": {
+      "schema": { "$ref": "#/entities/SiteConfig" },
+      "description": "Public institutional website content managed by Super Admin."
+    },
+    "/branches/{branchId}": {
+      "schema": { "$ref": "#/entities/Branch" },
+      "description": "Concordia College Sahiwal & Punjab campus directory."
+    },
+    "/gallery/{itemId}": {
+      "schema": { "$ref": "#/entities/GalleryItem" },
+      "description": "College photo gallery albums."
+    },
+    "/notices/{noticeId}": {
+      "schema": { "$ref": "#/entities/Notice" },
+      "description": "Public news, events, and admission notices."
+    },
+    "/staffPublic/{staffId}": {
+      "schema": { "$ref": "#/entities/StaffPublic" },
+      "description": "Publicly visible faculty and administrative profiles."
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/Inquiry" },
+      "description": "Admission applications and contact inquiries."
+    },
+    "/sections/{sectionId}": {
+      "schema": { "$ref": "#/entities/Section" },
+      "description": "1st Year & 2nd Year sections."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Verified Firebase user role and section scope bindings."
+    },
+    "/portalCredentials/{credId}": {
+      "schema": { "$ref": "#/entities/PortalCredential" },
+      "description": "Salted credential hashes for Student Roll No / Staff Special ID claiming."
+    },
+    "/students/{studentId}": {
+      "schema": { "$ref": "#/entities/StudentRecord" },
+      "description": "Enrolled student records."
+    },
+    "/staffRecords/{staffId}": {
+      "schema": { "$ref": "#/entities/StaffRecord" },
+      "description": "Internal staff and teacher records."
+    },
+    "/attendance/{recordId}": {
+      "schema": { "$ref": "#/entities/AttendanceRecord" },
+      "description": "Daily attendance records."
+    },
+    "/leaveApplications/{leaveId}": {
+      "schema": { "$ref": "#/entities/LeaveApplication" },
+      "description": "Student leave requests."
+    },
+    "/results/{resultId}": {
+      "schema": { "$ref": "#/entities/ResultRecord" },
+      "description": "Student examination results."
+    },
+    "/sectionMessages/{messageId}": {
+      "schema": { "$ref": "#/entities/SectionMessage" },
+      "description": "Real-time section-isolated chat messages."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/NotificationItem" },
+      "description": "In-app notifications."
+    }
+  }
+}

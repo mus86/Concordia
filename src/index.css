@@ -1,0 +1,105 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Cinzel", Georgia, serif;
+  --font-editorial: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-alabaster: #FAF9F7;
+  --color-ivory: #FFFFFF;
+  --color-ink: #111827;
+  --color-ink-muted: #4B5563;
+  --color-concordia-orange: #D94E1F;
+  --color-concordia-orange-deep: #B83B14;
+  --color-concordia-orange-rich: #9A3412;
+  --color-concordia-saffron: #EA580C;
+  --color-hairline: #EAE3DA;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-sans);
+    scroll-behavior: auto;
+    overflow-anchor: none;
+    background-color: #FCFBF9;
+    color: #111827;
+  }
+
+  h1, h2, .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Luxury 65% Ivory-White / 35% Burnt Orange Architectural Surfaces */
+.bg-concordia-canvas {
+  background-color: #FCFBF9;
+  background-image:
+    radial-gradient(ellipse 85% 50% at 15% 0%, rgba(217, 78, 31, 0.065), transparent 60%),
+    radial-gradient(ellipse 70% 45% at 88% 12%, rgba(234, 88, 12, 0.055), transparent 58%),
+    radial-gradient(ellipse 90% 50% at 50% 100%, rgba(184, 59, 20, 0.05), transparent 65%),
+    linear-gradient(to right, rgba(217, 78, 31, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(217, 78, 31, 0.025) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+  background-attachment: fixed;
+}
+
+.bg-concordia-hero-surface {
+  background-color: #FFFFFF;
+  background-image:
+    radial-gradient(ellipse 75% 60% at 80% 10%, rgba(217, 78, 31, 0.075), transparent 65%),
+    radial-gradient(ellipse 65% 55% at 10% 90%, rgba(234, 88, 12, 0.055), transparent 60%),
+    linear-gradient(180deg, #FFFFFF 0%, #FDFBF8 100%);
+}
+
+.bg-concordia-orange-luxury {
+  background-color: #B83B14;
+  background-image:
+    radial-gradient(ellipse 70% 80% at 85% 15%, rgba(251, 146, 60, 0.28), transparent 60%),
+    radial-gradient(ellipse 60% 70% at 10% 85%, rgba(124, 45, 18, 0.65), transparent 65%),
+    linear-gradient(135deg, #D94E1F 0%, #B83B14 52%, #7C2D12 100%);
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F5F2ED;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(217, 78, 31, 0.35);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(217, 78, 31, 0.6);
+}
+
+/* Print stylesheet for Result Cards & Attendance Reports */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-surface {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
+    box-shadow: none !important;
+  }
+}

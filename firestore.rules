@@ -1,0 +1,561 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Global Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedSuperAdmin() {
+      return isSignedIn() && request.auth.token.email in [
+        'zelqaviwebstudio@gmail.com',
+        'itsumarceo@gmail.com',
+        'zaid.xyz.786.86@gmail.com'
+      ];
+    }
+
+    function hasUserDoc() {
+      return isSignedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function userDoc() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function userRole() {
+      return hasUserDoc() ? userDoc().role : '';
+    }
+
+    function isAdmin() {
+      return isBootstrappedSuperAdmin() || (hasUserDoc() && (userRole() == 'super_admin' || userRole() == 'admin'));
+    }
+
+    function isResultEditor() {
+      return isAdmin() || (hasUserDoc() && userRole() == 'result_editor');
+    }
+
+    function isStaff() {
+      return isAdmin() || (hasUserDoc() && (userRole() == 'teacher' || userRole() == 'incharge' || userRole() == 'result_editor'));
+    }
+
+    function isStudent() {
+      return hasUserDoc() && userRole() == 'student';
+    }
+
+    function userSectionId() {
+      return hasUserDoc() ? userDoc().sectionId : '';
+    }
+
+    function userLinkedEntityId() {
+      return hasUserDoc() ? userDoc().linkedEntityId : '';
+    }
+
+    function staffAssignedTo(secId) {
+      return secId is string && (isAdmin() || isStaff());
+    }
+
+    // --- Validation Blueprints ---
+    function isValidSiteConfig(data) {
+      return data.keys().hasAll(['collegeName', 'portalBrand', 'tagline', 'heroTitle', 'principalName', 'directorName', 'updatedAt']) &&
+        data.keys().hasOnly([
+          'collegeName', 'portalBrand', 'tagline', 'heroTitle', 'heroSubtitle',
+          'welcomeTitle', 'welcomeMessage', 'principalName', 'principalTitle',
+          'principalMessage', 'principalPhoto', 'directorName', 'directorTitle',
+          'directorMessage', 'directorPhoto', 'vicePrincipalName', 'vicePrincipalBio',
+          'vision', 'mission', 'history', 'admissionStatus', 'contactPhone',
+          'contactEmail', 'whatsappNumber', 'address', 'updatedAt'
+        ]) &&
+        data.collegeName is string && data.collegeName.size() >= 2 && data.collegeName.size() <= 120 &&
+        data.portalBrand is string && data.portalBrand.size() >= 2 && data.portalBrand.size() <= 80 &&
+        data.tagline is string && data.tagline.size() <= 180 &&
+        data.heroTitle is string && data.heroTitle.size() <= 160 &&
+        data.principalName is string && data.principalName.size() <= 100 &&
+        data.directorName is string && data.directorName.size() <= 100 &&
+        (!('heroSubtitle' in data) || (data.heroSubtitle is string && data.heroSubtitle.size() <= 400)) &&
+        (!('welcomeTitle' in data) || (data.welcomeTitle is string && data.welcomeTitle.size() <= 160)) &&
+        (!('welcomeMessage' in data) || (data.welcomeMessage is string && data.welcomeMessage.size() <= 2000)) &&
+        (!('principalTitle' in data) || (data.principalTitle is string && data.principalTitle.size() <= 100)) &&
+        (!('principalMessage' in data) || (data.principalMessage is string && data.principalMessage.size() <= 2000)) &&
+        (!('principalPhoto' in data) || (data.principalPhoto is string && data.principalPhoto.size() <= 500)) &&
+        (!('directorTitle' in data) || (data.directorTitle is string && data.directorTitle.size() <= 100)) &&
+        (!('directorMessage' in data) || (data.directorMessage is string && data.directorMessage.size() <= 1500)) &&
+        (!('directorPhoto' in data) || (data.directorPhoto is string && data.directorPhoto.size() <= 500)) &&
+        (!('vicePrincipalName' in data) || (data.vicePrincipalName is string && data.vicePrincipalName.size() <= 100)) &&
+        (!('vicePrincipalBio' in data) || (data.vicePrincipalBio is string && data.vicePrincipalBio.size() <= 1000)) &&
+        (!('vision' in data) || (data.vision is string && data.vision.size() <= 1200)) &&
+        (!('mission' in data) || (data.mission is string && data.mission.size() <= 1200)) &&
+        (!('history' in data) || (data.history is string && data.history.size() <= 2500)) &&
+        (!('admissionStatus' in data) || (data.admissionStatus is string && data.admissionStatus.size() <= 160)) &&
+        (!('contactPhone' in data) || (data.contactPhone is string && data.contactPhone.size() <= 60)) &&
+        (!('contactEmail' in data) || (data.contactEmail is string && data.contactEmail.size() <= 120)) &&
+        (!('whatsappNumber' in data) || (data.whatsappNumber is string && data.whatsappNumber.size() <= 40)) &&
+        (!('address' in data) || (data.address is string && data.address.size() <= 240));
+    }
+
+    function isValidBranch(data) {
+      return data.keys().hasAll(['name', 'city', 'address', 'phone', 'lat', 'lng', 'createdAt']) &&
+        data.keys().hasOnly(['name', 'city', 'region', 'address', 'phone', 'email', 'timings', 'isMain', 'lat', 'lng', 'mapX', 'mapY', 'programs', 'createdAt']) &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 140 &&
+        data.city is string && data.city.size() >= 2 && data.city.size() <= 80 &&
+        data.address is string && data.address.size() >= 4 && data.address.size() <= 260 &&
+        data.phone is string && data.phone.size() >= 4 && data.phone.size() <= 80 &&
+        data.lat is number && data.lng is number &&
+        (!('region' in data) || (data.region is string && data.region.size() <= 80)) &&
+        (!('email' in data) || (data.email is string && data.email.size() <= 120)) &&
+        (!('timings' in data) || (data.timings is string && data.timings.size() <= 100)) &&
+        (!('isMain' in data) || data.isMain is bool) &&
+        (!('mapX' in data) || data.mapX is number) &&
+        (!('mapY' in data) || data.mapY is number) &&
+        (!('programs' in data) || (data.programs is string && data.programs.size() <= 240));
+    }
+
+    function isValidGalleryItem(data) {
+      return data.keys().hasAll(['title', 'album', 'caption', 'imageUrl', 'createdAt']) &&
+        data.keys().hasOnly(['title', 'album', 'caption', 'imageUrl', 'eventDate', 'createdAt']) &&
+        data.title is string && data.title.size() >= 2 && data.title.size() <= 140 &&
+        data.album is string && data.album.size() >= 2 && data.album.size() <= 80 &&
+        data.caption is string && data.caption.size() <= 360 &&
+        data.imageUrl is string && data.imageUrl.size() >= 4 && data.imageUrl.size() <= 180000 &&
+        (!('eventDate' in data) || (data.eventDate is string && data.eventDate.size() <= 40));
+    }
+
+    function isValidNotice(data) {
+      return data.keys().hasAll(['title', 'category', 'summary', 'publishedDate', 'createdAt']) &&
+        data.keys().hasOnly(['title', 'category', 'summary', 'publishedDate', 'pinned', 'createdAt']) &&
+        data.title is string && data.title.size() >= 2 && data.title.size() <= 160 &&
+        data.category is string && data.category.size() >= 2 && data.category.size() <= 60 &&
+        data.summary is string && data.summary.size() >= 2 && data.summary.size() <= 1000 &&
+        data.publishedDate is string && data.publishedDate.size() <= 40 &&
+        (!('pinned' in data) || data.pinned is bool);
+    }
+
+    function isValidStaffPublic(data) {
+      return data.keys().hasAll(['name', 'designation', 'department', 'qualification', 'category', 'createdAt']) &&
+        data.keys().hasOnly(['name', 'designation', 'department', 'qualification', 'bio', 'photoUrl', 'category', 'createdAt']) &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 120 &&
+        data.designation is string && data.designation.size() >= 2 && data.designation.size() <= 120 &&
+        data.department is string && data.department.size() >= 2 && data.department.size() <= 100 &&
+        data.qualification is string && data.qualification.size() >= 2 && data.qualification.size() <= 160 &&
+        data.category in ['leadership', 'faculty', 'admin_staff'] &&
+        (!('bio' in data) || (data.bio is string && data.bio.size() <= 600)) &&
+        (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 120000));
+    }
+
+    function isValidInquiry(data) {
+      return data.keys().hasAll(['type', 'applicantName', 'phone', 'status', 'createdAt']) &&
+        data.keys().hasOnly(['type', 'applicantName', 'guardianName', 'email', 'phone', 'program', 'year', 'matricMarks', 'branch', 'message', 'status', 'createdAt']) &&
+        data.type in ['admission_application', 'admission_inquiry', 'contact'] &&
+        data.applicantName is string && data.applicantName.size() >= 2 && data.applicantName.size() <= 120 &&
+        data.phone is string && data.phone.size() >= 6 && data.phone.size() <= 40 &&
+        data.status in ['pending', 'reviewed', 'admitted', 'archived'] &&
+        (!('guardianName' in data) || (data.guardianName is string && data.guardianName.size() <= 120)) &&
+        (!('email' in data) || (data.email is string && data.email.size() <= 140)) &&
+        (!('program' in data) || (data.program is string && data.program.size() <= 100)) &&
+        (!('year' in data) || (data.year is string && data.year.size() <= 40)) &&
+        (!('matricMarks' in data) || (data.matricMarks is string && data.matricMarks.size() <= 40)) &&
+        (!('branch' in data) || (data.branch is string && data.branch.size() <= 120)) &&
+        (!('message' in data) || (data.message is string && data.message.size() <= 1500));
+    }
+
+    function isValidSection(data) {
+      return data.keys().hasAll(['name', 'year', 'stream', 'createdAt']) &&
+        data.keys().hasOnly(['name', 'year', 'stream', 'room', 'inchargeStaffId', 'inchargeName', 'teacherNames', 'createdAt']) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 60 &&
+        data.year in ['1st Year', '2nd Year'] &&
+        data.stream is string && data.stream.size() >= 2 && data.stream.size() <= 80 &&
+        (!('room' in data) || (data.room is string && data.room.size() <= 40)) &&
+        (!('inchargeStaffId' in data) || (data.inchargeStaffId is string && data.inchargeStaffId.size() <= 80)) &&
+        (!('inchargeName' in data) || (data.inchargeName is string && data.inchargeName.size() <= 120)) &&
+        (!('teacherNames' in data) || (data.teacherNames is string && data.teacherNames.size() <= 400));
+    }
+
+    function isValidUserAccount(data) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'role', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'displayName', 'role', 'linkedEntityId', 'sectionId', 'assignedSections', 'credId', 'updatedAt']) &&
+        data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120 &&
+        data.role in ['super_admin', 'admin', 'teacher', 'incharge', 'result_editor', 'student'] &&
+        (!('linkedEntityId' in data) || (data.linkedEntityId is string && data.linkedEntityId.size() <= 128)) &&
+        (!('sectionId' in data) || (data.sectionId is string && data.sectionId.size() <= 128)) &&
+        (!('credId' in data) || (data.credId is string && data.credId.size() <= 128)) &&
+        (!('assignedSections' in data) || (data.assignedSections is list && data.assignedSections.size() <= 50 && (data.assignedSections.size() == 0 || data.assignedSections[0] is string)));
+    }
+
+    function isValidPortalCredential(data) {
+      return data.keys().hasAll(['credType', 'identifier', 'displayName', 'role', 'linkedEntityId', 'salt', 'passcodeHash']) &&
+        data.keys().hasOnly(['credType', 'identifier', 'displayName', 'role', 'linkedEntityId', 'sectionId', 'assignedSections', 'salt', 'passcodeHash', 'claimedByUid', 'claimedAt']) &&
+        data.credType in ['student', 'staff'] &&
+        data.identifier is string && data.identifier.size() >= 1 && data.identifier.size() <= 80 &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120 &&
+        data.role in ['admin', 'teacher', 'incharge', 'result_editor', 'student'] &&
+        data.linkedEntityId is string && data.linkedEntityId.size() >= 1 && data.linkedEntityId.size() <= 128 &&
+        data.salt is string && data.salt.size() >= 8 && data.salt.size() <= 80 &&
+        data.passcodeHash is string && data.passcodeHash.size() >= 32 && data.passcodeHash.size() <= 128 &&
+        (!('sectionId' in data) || (data.sectionId is string && data.sectionId.size() <= 128)) &&
+        (!('claimedByUid' in data) || data.claimedByUid == null || (data.claimedByUid is string && data.claimedByUid.size() <= 128)) &&
+        (!('assignedSections' in data) || (data.assignedSections is list && data.assignedSections.size() <= 50 && (data.assignedSections.size() == 0 || data.assignedSections[0] is string)));
+    }
+
+    function isValidStudentRecord(data) {
+      return data.keys().hasAll(['studentCode', 'rollNo', 'name', 'year', 'sectionId', 'sectionName', 'status', 'createdAt']) &&
+        data.keys().hasOnly(['studentCode', 'rollNo', 'name', 'guardianName', 'year', 'sectionId', 'sectionName', 'stream', 'phone', 'email', 'address', 'admissionDate', 'photoUrl', 'uid', 'status', 'createdAt']) &&
+        data.studentCode is string && data.studentCode.size() >= 2 && data.studentCode.size() <= 40 &&
+        data.rollNo is string && data.rollNo.size() >= 1 && data.rollNo.size() <= 40 &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 120 &&
+        data.year in ['1st Year', '2nd Year'] &&
+        data.sectionId is string && data.sectionId.size() >= 1 && data.sectionId.size() <= 128 &&
+        data.sectionName is string && data.sectionName.size() >= 1 && data.sectionName.size() <= 60 &&
+        data.status in ['active', 'inactive', 'graduated'] &&
+        (!('guardianName' in data) || (data.guardianName is string && data.guardianName.size() <= 120)) &&
+        (!('stream' in data) || (data.stream is string && data.stream.size() <= 80)) &&
+        (!('phone' in data) || (data.phone is string && data.phone.size() <= 40)) &&
+        (!('email' in data) || (data.email is string && data.email.size() <= 140)) &&
+        (!('address' in data) || (data.address is string && data.address.size() <= 240)) &&
+        (!('admissionDate' in data) || (data.admissionDate is string && data.admissionDate.size() <= 40)) &&
+        (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 120000)) &&
+        (!('uid' in data) || data.uid == null || (data.uid is string && data.uid.size() <= 128));
+    }
+
+    function isValidStaffRecord(data) {
+      return data.keys().hasAll(['specialId', 'name', 'role', 'designation', 'department', 'assignedSections', 'createdAt']) &&
+        data.keys().hasOnly(['specialId', 'name', 'role', 'designation', 'department', 'qualification', 'phone', 'email', 'assignedSections', 'photoUrl', 'uid', 'createdAt']) &&
+        data.specialId is string && data.specialId.size() >= 2 && data.specialId.size() <= 40 &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 120 &&
+        data.role in ['admin', 'teacher', 'incharge', 'result_editor'] &&
+        data.designation is string && data.designation.size() >= 2 && data.designation.size() <= 120 &&
+        data.department is string && data.department.size() >= 2 && data.department.size() <= 100 &&
+        data.assignedSections is list && data.assignedSections.size() <= 50 &&
+        (data.assignedSections.size() == 0 || data.assignedSections[0] is string) &&
+        (!('qualification' in data) || (data.qualification is string && data.qualification.size() <= 160)) &&
+        (!('phone' in data) || (data.phone is string && data.phone.size() <= 40)) &&
+        (!('email' in data) || (data.email is string && data.email.size() <= 140)) &&
+        (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 120000)) &&
+        (!('uid' in data) || data.uid == null || (data.uid is string && data.uid.size() <= 128));
+    }
+
+    function isValidAttendanceRecord(data) {
+      return data.keys().hasAll(['date', 'year', 'sectionId', 'studentId', 'studentName', 'rollNo', 'status', 'markedByUid', 'updatedAt']) &&
+        data.keys().hasOnly(['date', 'year', 'sectionId', 'studentId', 'studentName', 'rollNo', 'status', 'remarks', 'markedByUid', 'markedByName', 'updatedAt']) &&
+        data.date is string && data.date.size() == 10 &&
+        data.year in ['1st Year', '2nd Year'] &&
+        data.sectionId is string && data.sectionId.size() >= 1 && data.sectionId.size() <= 128 &&
+        data.studentId is string && data.studentId.size() >= 1 && data.studentId.size() <= 128 &&
+        data.studentName is string && data.studentName.size() >= 2 && data.studentName.size() <= 120 &&
+        data.rollNo is string && data.rollNo.size() >= 1 && data.rollNo.size() <= 40 &&
+        data.status in ['present', 'absent', 'late', 'leave'] &&
+        data.markedByUid is string && data.markedByUid == request.auth.uid &&
+        (!('remarks' in data) || (data.remarks is string && data.remarks.size() <= 200)) &&
+        (!('markedByName' in data) || (data.markedByName is string && data.markedByName.size() <= 120));
+    }
+
+    function isValidLeaveApplication(data) {
+      return data.keys().hasAll(['studentId', 'studentName', 'rollNo', 'year', 'sectionId', 'fromDate', 'toDate', 'reason', 'status', 'createdAt']) &&
+        data.keys().hasOnly(['studentId', 'studentUid', 'studentName', 'rollNo', 'year', 'sectionId', 'sectionName', 'fromDate', 'toDate', 'reason', 'status', 'reviewedBy', 'reviewNote', 'createdAt', 'updatedAt']) &&
+        data.studentId is string && data.studentId.size() >= 1 && data.studentId.size() <= 128 &&
+        data.studentName is string && data.studentName.size() >= 2 && data.studentName.size() <= 120 &&
+        data.rollNo is string && data.rollNo.size() >= 1 && data.rollNo.size() <= 40 &&
+        data.year in ['1st Year', '2nd Year'] &&
+        data.sectionId is string && data.sectionId.size() >= 1 && data.sectionId.size() <= 128 &&
+        data.fromDate is string && data.fromDate.size() == 10 &&
+        data.toDate is string && data.toDate.size() == 10 &&
+        data.reason is string && data.reason.size() >= 4 && data.reason.size() <= 800 &&
+        data.status in ['pending', 'approved', 'rejected'] &&
+        (!('studentUid' in data) || (data.studentUid is string && data.studentUid.size() <= 128)) &&
+        (!('sectionName' in data) || (data.sectionName is string && data.sectionName.size() <= 60)) &&
+        (!('reviewedBy' in data) || (data.reviewedBy is string && data.reviewedBy.size() <= 120)) &&
+        (!('reviewNote' in data) || (data.reviewNote is string && data.reviewNote.size() <= 300));
+    }
+
+    function isValidResultRecord(data) {
+      return data.keys().hasAll(['studentId', 'studentName', 'rollNo', 'year', 'sectionId', 'examName', 'subjects', 'totalMarks', 'obtainedMarks', 'percentage', 'grade', 'passed', 'published', 'updatedAt']) &&
+        data.keys().hasOnly(['studentId', 'studentName', 'rollNo', 'year', 'sectionId', 'sectionName', 'examName', 'subjects', 'totalMarks', 'obtainedMarks', 'percentage', 'grade', 'position', 'passed', 'remarks', 'published', 'editorName', 'updatedAt']) &&
+        data.studentId is string && data.studentId.size() >= 1 && data.studentId.size() <= 128 &&
+        data.studentName is string && data.studentName.size() >= 2 && data.studentName.size() <= 120 &&
+        data.rollNo is string && data.rollNo.size() >= 1 && data.rollNo.size() <= 40 &&
+        data.year in ['1st Year', '2nd Year'] &&
+        data.sectionId is string && data.sectionId.size() >= 1 && data.sectionId.size() <= 128 &&
+        data.examName is string && data.examName.size() >= 2 && data.examName.size() <= 100 &&
+        data.subjects is list && data.subjects.size() >= 1 && data.subjects.size() <= 15 &&
+        data.totalMarks is number && data.totalMarks > 0 &&
+        data.obtainedMarks is number && data.obtainedMarks >= 0 &&
+        data.percentage is number && data.percentage >= 0 && data.percentage <= 100 &&
+        data.grade is string && data.grade.size() >= 1 && data.grade.size() <= 10 &&
+        data.passed is bool && data.published is bool &&
+        (!('sectionName' in data) || (data.sectionName is string && data.sectionName.size() <= 60)) &&
+        (!('position' in data) || (data.position is string && data.position.size() <= 30)) &&
+        (!('remarks' in data) || (data.remarks is string && data.remarks.size() <= 400)) &&
+        (!('editorName' in data) || (data.editorName is string && data.editorName.size() <= 120));
+    }
+
+    function isValidSectionMessage(data) {
+      return data.keys().hasAll(['sectionId', 'senderUid', 'senderName', 'senderRole', 'messageType', 'text', 'createdAt']) &&
+        data.keys().hasOnly(['sectionId', 'senderUid', 'senderName', 'senderRole', 'messageType', 'text', 'attachmentUrl', 'attachmentName', 'createdAt']) &&
+        data.sectionId is string && data.sectionId.size() >= 1 && data.sectionId.size() <= 128 &&
+        data.senderUid is string && data.senderUid == request.auth.uid &&
+        data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 120 &&
+        data.senderRole is string && data.senderRole.size() >= 2 && data.senderRole.size() <= 40 &&
+        data.messageType in ['text', 'photo', 'file', 'link', 'announcement'] &&
+        data.text is string && data.text.size() <= 2000 &&
+        (!('attachmentUrl' in data) || (data.attachmentUrl is string && data.attachmentUrl.size() <= 150000)) &&
+        (!('attachmentName' in data) || (data.attachmentName is string && data.attachmentName.size() <= 160));
+    }
+
+    function isValidNotification(data) {
+      return data.keys().hasAll(['title', 'body', 'category', 'targetScope', 'createdAt']) &&
+        data.keys().hasOnly(['title', 'body', 'category', 'targetScope', 'targetSectionId', 'targetUid', 'readBy', 'createdAt']) &&
+        data.title is string && data.title.size() >= 2 && data.title.size() <= 140 &&
+        data.body is string && data.body.size() >= 2 && data.body.size() <= 400 &&
+        data.category in ['attendance', 'leave', 'result', 'announcement', 'notice'] &&
+        data.targetScope in ['all', 'section', 'user'] &&
+        (!('targetSectionId' in data) || (data.targetSectionId is string && data.targetSectionId.size() <= 128)) &&
+        (!('targetUid' in data) || (data.targetUid is string && data.targetUid.size() <= 128)) &&
+        (!('readBy' in data) || (data.readBy is list && data.readBy.size() <= 200 && (data.readBy.size() == 0 || data.readBy[0] is string)));
+    }
+
+    // --- Connection Probe ---
+    match /test/{docId} {
+      allow get: if isValidId(docId);
+    }
+
+    // --- Public Website & Campus Collections ---
+    match /siteConfig/{configId} {
+      allow get: if isValidId(configId);
+      allow list: if true;
+      allow create, update: if isValidId(configId) && isAdmin() && isValidSiteConfig(incoming()) && incoming().updatedAt == request.time;
+      allow delete: if isValidId(configId) && isAdmin();
+    }
+
+    match /branches/{branchId} {
+      allow get: if isValidId(branchId);
+      allow list: if true;
+      allow create: if isValidId(branchId) && isAdmin() && isValidBranch(incoming()) && incoming().createdAt == request.time;
+      allow update: if isValidId(branchId) && isAdmin() && isValidBranch(incoming()) && incoming().createdAt == existing().createdAt;
+      allow delete: if isValidId(branchId) && isAdmin();
+    }
+
+    match /gallery/{itemId} {
+      allow get: if isValidId(itemId);
+      allow list: if true;
+      allow create: if isValidId(itemId) && isAdmin() && isValidGalleryItem(incoming()) && incoming().createdAt == request.time;
+      allow update: if isValidId(itemId) && isAdmin() && isValidGalleryItem(incoming()) && incoming().createdAt == existing().createdAt;
+      allow delete: if isValidId(itemId) && isAdmin();
+    }
+
+    match /notices/{noticeId} {
+      allow get: if isValidId(noticeId);
+      allow list: if true;
+      allow create: if isValidId(noticeId) && isAdmin() && isValidNotice(incoming()) && incoming().createdAt == request.time;
+      allow update: if isValidId(noticeId) && isAdmin() && isValidNotice(incoming()) && incoming().createdAt == existing().createdAt;
+      allow delete: if isValidId(noticeId) && isAdmin();
+    }
+
+    match /staffPublic/{staffId} {
+      allow get: if isValidId(staffId);
+      allow list: if true;
+      allow create: if isValidId(staffId) && isAdmin() && isValidStaffPublic(incoming()) && incoming().createdAt == request.time;
+      allow update: if isValidId(staffId) && isAdmin() && isValidStaffPublic(incoming()) && incoming().createdAt == existing().createdAt;
+      allow delete: if isValidId(staffId) && isAdmin();
+    }
+
+    match /inquiries/{inquiryId} {
+      allow get: if isValidId(inquiryId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(inquiryId) && isSignedIn() && isValidInquiry(incoming()) && incoming().status == 'pending' && incoming().createdAt == request.time;
+      allow update: if isValidId(inquiryId) && isAdmin() && isValidInquiry(incoming()) && incoming().createdAt == existing().createdAt && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'message']);
+      allow delete: if isValidId(inquiryId) && isAdmin();
+    }
+
+    // --- Academic Structure ---
+    match /sections/{sectionId} {
+      allow get: if isValidId(sectionId) && isSignedIn();
+      allow list: if isSignedIn();
+      allow create: if isValidId(sectionId) && isAdmin() && isValidSection(incoming()) && incoming().createdAt == request.time;
+      allow update: if isValidId(sectionId) && isAdmin() && isValidSection(incoming()) && incoming().createdAt == existing().createdAt;
+      allow delete: if isValidId(sectionId) && isAdmin();
+    }
+
+    // --- Identity & Credential Binding ---
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isAdmin() || (isSignedIn() && request.auth.uid == userId));
+      allow list: if isAdmin();
+      allow create, update: if isValidId(userId) && isSignedIn() && isValidUserAccount(incoming()) && incoming().updatedAt == request.time && (
+        isAdmin() ||
+        (request.auth.uid == userId && isBootstrappedSuperAdmin() && incoming().role == 'super_admin') ||
+        (
+          request.auth.uid == userId &&
+          'credId' in incoming() &&
+          incoming().credId is string &&
+          exists(/databases/$(database)/documents/portalCredentials/$(incoming().credId)) &&
+          get(/databases/$(database)/documents/portalCredentials/$(incoming().credId)).data.role == incoming().role &&
+          get(/databases/$(database)/documents/portalCredentials/$(incoming().credId)).data.linkedEntityId == incoming().linkedEntityId &&
+          (
+            get(/databases/$(database)/documents/portalCredentials/$(incoming().credId)).data.claimedByUid == null ||
+            get(/databases/$(database)/documents/portalCredentials/$(incoming().credId)).data.claimedByUid == request.auth.uid
+          )
+        )
+      );
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    match /portalCredentials/{credId} {
+      allow get: if isValidId(credId) && isSignedIn();
+      allow list: if false;
+      allow create: if isValidId(credId) && isAdmin() && isValidPortalCredential(incoming());
+      allow update: if isValidId(credId) && isSignedIn() && isValidPortalCredential(incoming()) && (
+        isAdmin() ||
+        (
+          existing().claimedByUid == null &&
+          incoming().claimedByUid == request.auth.uid &&
+          incoming().claimedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['claimedByUid', 'claimedAt'])
+        )
+      );
+      allow delete: if isValidId(credId) && isAdmin();
+    }
+
+    // --- Student & Staff Records ---
+    match /students/{studentId} {
+      allow get: if isValidId(studentId) && (
+        isAdmin() ||
+        isStaff() ||
+        (isStudent() && studentId == userLinkedEntityId())
+      );
+      allow list: if isAdmin() ||
+        isStaff() ||
+        (isStudent() && resource.data.studentCode == userLinkedEntityId());
+      allow create: if isValidId(studentId) && isAdmin() && isValidStudentRecord(incoming()) && incoming().createdAt == request.time;
+      allow update: if isValidId(studentId) && isSignedIn() && isValidStudentRecord(incoming()) && incoming().createdAt == existing().createdAt && (
+        isAdmin() ||
+        (existing().uid == null && incoming().uid == request.auth.uid && incoming().diff(existing()).affectedKeys().hasOnly(['uid']))
+      );
+      allow delete: if isValidId(studentId) && isAdmin();
+    }
+
+    match /staffRecords/{staffId} {
+      allow get: if isValidId(staffId) && (isAdmin() || (isStaff() && staffId == userLinkedEntityId()));
+      allow list: if isAdmin() || (isStaff() && resource.data.specialId == userLinkedEntityId());
+      allow create: if isValidId(staffId) && isAdmin() && isValidStaffRecord(incoming()) && incoming().createdAt == request.time;
+      allow update: if isValidId(staffId) && isSignedIn() && isValidStaffRecord(incoming()) && incoming().createdAt == existing().createdAt && (
+        isAdmin() ||
+        (existing().uid == null && incoming().uid == request.auth.uid && incoming().diff(existing()).affectedKeys().hasOnly(['uid']))
+      );
+      allow delete: if isValidId(staffId) && isAdmin();
+    }
+
+    // --- Attendance ---
+    match /attendance/{recordId} {
+      allow get: if isValidId(recordId) && (
+        isAdmin() ||
+        staffAssignedTo(resource.data.sectionId) ||
+        (isStudent() && resource.data.studentId == userLinkedEntityId())
+      );
+      allow list: if isAdmin() ||
+        isStaff() ||
+        (isStudent() && resource.data.studentId == userLinkedEntityId());
+      allow create: if isValidId(recordId) && isSignedIn() && isValidAttendanceRecord(incoming()) && incoming().updatedAt == request.time && (
+        isAdmin() || staffAssignedTo(incoming().sectionId)
+      );
+      allow update: if isValidId(recordId) && isSignedIn() && isValidAttendanceRecord(incoming()) && incoming().updatedAt == request.time && (
+        isAdmin() || staffAssignedTo(incoming().sectionId)
+      );
+      allow delete: if isValidId(recordId) && isAdmin();
+    }
+
+    // --- Leave Applications ---
+    match /leaveApplications/{leaveId} {
+      allow get: if isValidId(leaveId) && (
+        isAdmin() ||
+        staffAssignedTo(resource.data.sectionId) ||
+        (isStudent() && resource.data.studentId == userLinkedEntityId())
+      );
+      allow list: if isAdmin() ||
+        isStaff() ||
+        (isStudent() && resource.data.studentId == userLinkedEntityId());
+      allow create: if isValidId(leaveId) && isStudent() && isValidLeaveApplication(incoming()) &&
+        incoming().studentId == userLinkedEntityId() &&
+        incoming().sectionId == userSectionId() &&
+        incoming().status == 'pending' &&
+        incoming().createdAt == request.time;
+      allow update: if isValidId(leaveId) && isSignedIn() && isValidLeaveApplication(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (staffAssignedTo(existing().sectionId) && existing().status == 'pending' && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'reviewedBy', 'reviewNote', 'updatedAt']))
+        );
+      allow delete: if isValidId(leaveId) && isAdmin();
+    }
+
+    // --- Results ---
+    match /results/{resultId} {
+      allow get: if isValidId(resultId) && (
+        isAdmin() ||
+        isResultEditor() ||
+        staffAssignedTo(resource.data.sectionId) ||
+        (isStudent() && resource.data.studentId == userLinkedEntityId() && resource.data.published == true)
+      );
+      allow list: if isAdmin() ||
+        isResultEditor() ||
+        isStaff() ||
+        (isStudent() && resource.data.studentId == userLinkedEntityId() && resource.data.published == true);
+      allow create, update: if isValidId(resultId) && (isAdmin() || isResultEditor()) && isValidResultRecord(incoming()) && incoming().updatedAt == request.time;
+      allow delete: if isValidId(resultId) && isAdmin();
+    }
+
+    // --- Section-Isolated Real-Time Chat ---
+    match /sectionMessages/{messageId} {
+      allow get: if isValidId(messageId) && (
+        isAdmin() ||
+        staffAssignedTo(resource.data.sectionId) ||
+        (isStudent() && resource.data.sectionId == userSectionId())
+      );
+      allow list: if isAdmin() ||
+        isStaff() ||
+        (isStudent() && resource.data.sectionId == userSectionId());
+      allow create: if isValidId(messageId) && isSignedIn() && isValidSectionMessage(incoming()) && incoming().createdAt == request.time && (
+        isAdmin() ||
+        staffAssignedTo(incoming().sectionId) ||
+        (isStudent() && incoming().sectionId == userSectionId() && incoming().messageType != 'announcement')
+      );
+      allow delete: if isValidId(messageId) && (isAdmin() || (isSignedIn() && resource.data.senderUid == request.auth.uid));
+    }
+
+    // --- Notifications ---
+    match /notifications/{notificationId} {
+      allow get: if isValidId(notificationId) && (
+        isAdmin() ||
+        (isSignedIn() && (resource.data.targetScope == 'all' || resource.data.targetUid == request.auth.uid || resource.data.targetSectionId == userSectionId()))
+      );
+      allow list: if isAdmin() ||
+        (isSignedIn() && (resource.data.targetScope == 'all' || resource.data.targetUid == request.auth.uid || resource.data.targetSectionId == userSectionId()));
+      allow create: if isValidId(notificationId) && (isAdmin() || isStaff()) && isValidNotification(incoming()) && incoming().createdAt == request.time;
+      allow update: if isValidId(notificationId) && isSignedIn() && isValidNotification(incoming()) && incoming().createdAt == existing().createdAt && (
+        isAdmin() ||
+        (
+          (resource.data.targetScope == 'all' || resource.data.targetUid == request.auth.uid || resource.data.targetSectionId == userSectionId()) &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['readBy'])
+        )
+      );
+      allow delete: if isValidId(notificationId) && isAdmin();
+    }
+  }
+}
