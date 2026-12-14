@@ -146,7 +146,7 @@ export function Footer({ config, onNavigate }: FooterProps) {
             © {new Date().getFullYear()} {config.collegeName}. All rights reserved.
           </p>
           <p className="font-semibold text-white">
-            by Zelqavi WebStudio · CEO &amp; Founder: Muhammad Umar · College Director: {config.directorName || 'Shahzad'}
+            Powered by Zelqavi Web Studio · CEO &amp; Founder: Muhammad Umar · College Director: {config.directorName || 'Shahzad'}
           </p>
         </div>
       </div>

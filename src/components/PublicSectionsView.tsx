@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import type { User } from 'firebase/auth';
 import {
   ArrowLeft,
   ArrowRight,
   BookOpen,
   ChevronDown,
-  ChevronRight,
   Folder,
   FolderOpen,
   Lock,
@@ -369,9 +369,18 @@ export function PublicSectionsView({
       <section className="border-b border-[#EAE3DA] bg-concordia-hero-surface py-14">
         <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
           <div className="lg:col-span-7">
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#D94E1F]">
-              Classes &amp; Academic Sections Directory
-            </p>
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="inline-flex items-center rounded-lg border border-[#EAE3DA] bg-white px-3 py-1.5 shadow-2xs">
+                <img
+                  src={CAMPUS_IMAGES.logo}
+                  alt="Concordia College Logo"
+                  className="h-6 w-auto object-contain"
+                />
+              </div>
+              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#D94E1F]">
+                Classes &amp; Academic Sections Directory
+              </p>
+            </div>
             <h1 className="mt-3 font-display text-3xl font-bold text-[#111827] sm:text-5xl">
               College Classes — 1st Year &amp; 2nd Year Folders
             </h1>
@@ -433,7 +442,7 @@ export function PublicSectionsView({
             <button
               type="button"
               onClick={() => setYear1FolderOpen((prev) => !prev)}
-              className="flex w-full flex-wrap items-center justify-between gap-4 border-b border-[#EAE3DA] bg-[#FFFDFB] px-6 py-5 text-left transition-colors hover:bg-[#FFF4EE]/50"
+              className="flex w-full flex-wrap items-center justify-between gap-4 border-b border-[#EAE3DA] bg-[#FFFDFB] px-6 py-5 text-left transition-colors hover:bg-[#FFF4EE]/50 active:scale-100"
             >
               <div className="flex items-center gap-4">
                 <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-[#D94E1F]/30 bg-[#FFF4EE] text-[#D94E1F]">
@@ -456,21 +465,31 @@ export function PublicSectionsView({
                 <span className="rounded-md border border-[#EAE3DA] bg-[#FAF9F7] px-3 py-1 font-mono text-xs font-bold text-[#374151]">
                   {year1.length} Classes
                 </span>
-                {year1FolderOpen ? (
-                  <ChevronDown className="h-5 w-5 text-[#D94E1F]" />
-                ) : (
-                  <ChevronRight className="h-5 w-5 text-[#6B7280]" />
-                )}
+                <ChevronDown
+                  className={`h-5 w-5 transition-transform duration-200 ${
+                    year1FolderOpen ? 'rotate-0 text-[#D94E1F]' : '-rotate-90 text-[#6B7280]'
+                  }`}
+                />
               </div>
             </button>
 
-            {year1FolderOpen && (
-              <div className="p-6">
-                <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-                  {year1.map(renderSectionCard)}
-                </div>
-              </div>
-            )}
+            <AnimatePresence initial={false}>
+              {year1FolderOpen && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: 'auto', opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                  className="overflow-hidden"
+                >
+                  <div className="p-6">
+                    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                      {year1.map(renderSectionCard)}
+                    </div>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
         )}
 
@@ -480,7 +499,7 @@ export function PublicSectionsView({
             <button
               type="button"
               onClick={() => setYear2FolderOpen((prev) => !prev)}
-              className="flex w-full flex-wrap items-center justify-between gap-4 border-b border-[#EAE3DA] bg-[#FFF8F4] px-6 py-5 text-left transition-colors hover:bg-[#FFF4EE]"
+              className="flex w-full flex-wrap items-center justify-between gap-4 border-b border-[#EAE3DA] bg-[#FFF8F4] px-6 py-5 text-left transition-colors hover:bg-[#FFF4EE] active:scale-100"
             >
               <div className="flex items-center gap-4">
                 <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#D94E1F] text-white shadow-xs">
@@ -503,21 +522,31 @@ export function PublicSectionsView({
                 <span className="rounded-md border border-[#D94E1F]/25 bg-white px-3 py-1 font-mono text-xs font-bold text-[#B83B14]">
                   {year2.length} Classes
                 </span>
-                {year2FolderOpen ? (
-                  <ChevronDown className="h-5 w-5 text-[#D94E1F]" />
-                ) : (
-                  <ChevronRight className="h-5 w-5 text-[#6B7280]" />
-                )}
+                <ChevronDown
+                  className={`h-5 w-5 transition-transform duration-200 ${
+                    year2FolderOpen ? 'rotate-0 text-[#D94E1F]' : '-rotate-90 text-[#6B7280]'
+                  }`}
+                />
               </div>
             </button>
 
-            {year2FolderOpen && (
-              <div className="p-6">
-                <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-                  {year2.map(renderSectionCard)}
-                </div>
-              </div>
-            )}
+            <AnimatePresence initial={false}>
+              {year2FolderOpen && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: 'auto', opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                  className="overflow-hidden"
+                >
+                  <div className="p-6">
+                    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                      {year2.map(renderSectionCard)}
+                    </div>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
         )}
       </section>
@@ -528,7 +557,7 @@ export function PublicSectionsView({
           <div className="max-w-2xl">
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-orange-100">
               <ShieldCheck className="h-4 w-4" />
-              <span>Strict Section Isolation &amp; Admin Control</span>
+              <span>Strict Section Isolation · Powered by Zelqavi Web Studio</span>
             </div>
             <h2 className="mt-2 font-display text-2xl font-bold text-white">
               Access Your Assigned Section or Open the Admin Dashboard

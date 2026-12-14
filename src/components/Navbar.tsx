@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { Eye, Menu, X } from 'lucide-react';
 import { CAMPUS_IMAGES } from '../data/defaultData';
 import type { PublicPage, UserAccount } from '../types/college';
@@ -72,7 +73,11 @@ export function Navbar({
               >
                 {item.label}
                 {active && (
-                  <span className="absolute inset-x-0 -bottom-1 h-[2px] bg-[#D94E1F]" />
+                  <motion.span
+                    layoutId="navbar-active-underline"
+                    transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                    className="absolute inset-x-0 -bottom-1 h-[2px] bg-[#D94E1F]"
+                  />
                 )}
               </button>
             );
@@ -123,49 +128,60 @@ export function Navbar({
       </div>
 
       {/* Mobile Drawer */}
-      {mobileOpen && (
-        <div className="border-t border-[#EAE3DA] bg-white px-4 py-4 md:hidden">
-          <div className="flex flex-col gap-2">
-            {NAV_ITEMS.map((item) => (
+      <AnimatePresence initial={false}>
+        {mobileOpen && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            className="overflow-hidden border-t border-[#EAE3DA] bg-white md:hidden"
+          >
+            <div className="flex flex-col gap-2 px-4 py-4">
+              {NAV_ITEMS.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => handleSelect(item.id)}
+                  className={`w-full rounded-md px-3 py-2.5 text-left text-sm font-semibold transition-colors ${
+                    activePage === item.id
+                      ? 'bg-[#FFF4EE] text-[#D94E1F]'
+                      : 'text-[#374151] hover:bg-[#FAF9F7]'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              ))}
+              {!portalUser && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onEnterGuest();
+                    handleSelect('portal');
+                  }}
+                  className="w-full rounded-md border border-[#EAE3DA] px-4 py-2.5 text-center text-sm font-semibold text-[#374151]"
+                >
+                  Explore as Guest
+                </button>
+              )}
               <button
-                key={item.id}
                 type="button"
-                onClick={() => handleSelect(item.id)}
-                className={`w-full rounded-md px-3 py-2.5 text-left text-sm font-semibold transition-colors ${
-                  activePage === item.id
-                    ? 'bg-[#FFF4EE] text-[#D94E1F]'
-                    : 'text-[#374151] hover:bg-[#FAF9F7]'
-                }`}
+                onClick={() => handleSelect('portal')}
+                className="mt-1 w-full rounded-md bg-[#D94E1F] px-4 py-2.5 text-center text-sm font-semibold text-white"
               >
-                {item.label}
+                {portalUser
+                  ? portalUser.role === 'super_admin' || portalUser.role === 'admin'
+                    ? 'Admin Dashboard'
+                    : 'Open Portal'
+                  : 'Admin / Portal'}
               </button>
-            ))}
-            {!portalUser && (
-              <button
-                type="button"
-                onClick={() => {
-                  onEnterGuest();
-                  handleSelect('portal');
-                }}
-                className="w-full rounded-md border border-[#EAE3DA] px-4 py-2.5 text-center text-sm font-semibold text-[#374151]"
-              >
-                Explore as Guest
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => handleSelect('portal')}
-              className="mt-1 w-full rounded-md bg-[#D94E1F] px-4 py-2.5 text-center text-sm font-semibold text-white"
-            >
-              {portalUser
-                ? portalUser.role === 'super_admin' || portalUser.role === 'admin'
-                  ? 'Admin Dashboard'
-                  : 'Open Portal'
-                : 'Admin / Portal'}
-            </button>
-          </div>
-        </div>
-      )}
+              <p className="pt-2 text-center text-[11px] font-semibold tracking-wider text-[#6B7280]">
+                Powered by <span className="text-[#D94E1F]">Zelqavi Web Studio</span>
+              </p>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   );
 }

@@ -12,7 +12,7 @@ import {
   ShieldCheck,
   Users,
 } from 'lucide-react';
-import { ACADEMIC_PROGRAMS } from '../data/defaultData';
+import { ACADEMIC_PROGRAMS, CAMPUS_IMAGES } from '../data/defaultData';
 import type { Branch, GalleryItem, Notice, PublicPage, SiteConfig } from '../types/college';
 
 interface GuestExplorerViewProps {
@@ -62,10 +62,19 @@ export function GuestExplorerView({
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-6 border-b border-[#EAE3DA] pb-8 lg:flex-row lg:items-center">
             <div>
-              <span className="inline-flex items-center gap-2 rounded-md border border-[#D94E1F]/30 bg-[#FFF4EE] px-3 py-1 text-xs font-semibold text-[#B83B14]">
-                <Eye className="h-3.5 w-3.5" />
-                Guest Explorer Mode · Public Read-Only Access
-              </span>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <div className="inline-flex items-center rounded-lg border border-[#EAE3DA] bg-white px-2.5 py-1 shadow-2xs">
+                  <img
+                    src={CAMPUS_IMAGES.logo}
+                    alt="Concordia College Logo"
+                    className="h-6 w-auto object-contain"
+                  />
+                </div>
+                <span className="inline-flex items-center gap-2 rounded-md border border-[#D94E1F]/30 bg-[#FFF4EE] px-3 py-1 text-xs font-semibold text-[#B83B14]">
+                  <Eye className="h-3.5 w-3.5" />
+                  Guest Explorer Mode · Public Read-Only Access
+                </span>
+              </div>
               <h1 className="mt-3 font-display text-3xl font-bold text-[#111827] sm:text-4xl">
                 Explore {config.collegeName} as Guest
               </h1>
@@ -220,7 +229,7 @@ export function GuestExplorerView({
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-orange-100">
-                Strict Classroom Isolation
+                Strict Classroom Isolation · Powered by Zelqavi Web Studio
               </p>
               <h2 className="mt-1 font-display text-2xl font-bold text-white">
                 Restricted Portal Areas (Locked for Guests)

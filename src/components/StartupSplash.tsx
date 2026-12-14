@@ -37,8 +37,9 @@ export function StartupSplash({ onComplete }: StartupSplashProps) {
           initial={{ opacity: 1 }}
           exit={{
             opacity: 0,
-            y: -28,
-            transition: { duration: 0.65, ease: [0.22, 1, 0.36, 1] },
+            y: -24,
+            pointerEvents: 'none',
+            transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] },
           }}
           className="fixed inset-0 z-[100] flex flex-col overflow-hidden bg-white select-none"
           aria-label="Concordia College powered by Zelqavi Web Studio"
@@ -76,34 +77,24 @@ export function StartupSplash({ onComplete }: StartupSplashProps) {
             </button>
 
             <div className="relative z-10 flex max-w-3xl flex-col items-center">
-              {/* Dual Emblem Presentation: Official Concordia Crest + Obsidian Black Scholar Medallion */}
+              {/* Official Concordia College Logo Centerpiece */}
               <motion.div
-                initial={{ opacity: 0, scale: 0.88, y: 14 }}
+                initial={{ opacity: 0, scale: 0.86, y: 16 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
-                transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-                className="flex items-center gap-4"
+                transition={{ duration: 0.72, ease: [0.22, 1, 0.36, 1] }}
+                className="relative rounded-3xl border border-[#EAE3DA] bg-white px-7 py-5 shadow-[0_22px_55px_-16px_rgba(217,78,31,0.22)] ring-1 ring-[#D94E1F]/15 sm:px-9 sm:py-6"
               >
-                <div className="relative flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl border border-[#1F2937] bg-[#0B0C10] p-1.5 shadow-[0_16px_40px_-10px_rgba(17,24,39,0.28)] sm:h-20 sm:w-20">
-                  <img
-                    src={CAMPUS_IMAGES.principal}
-                    alt="Black Scholar Academic Crest"
-                    className="h-full w-full rounded-xl object-cover"
-                  />
-                </div>
-                <span className="h-10 w-px bg-[#EAE3DA]" aria-hidden="true" />
-                <div className="relative rounded-2xl border border-[#EAE3DA] bg-white px-4 py-3 shadow-[0_18px_45px_-14px_rgba(184,59,20,0.18)] sm:px-5 sm:py-3.5">
-                  <img
-                    src={CAMPUS_IMAGES.logo}
-                    alt="Concordia College Crest"
-                    className="h-10 w-auto object-contain sm:h-12"
-                  />
-                </div>
+                <img
+                  src={CAMPUS_IMAGES.logo}
+                  alt="Concordia College Official Logo"
+                  className="h-14 w-auto object-contain sm:h-20"
+                />
               </motion.div>
 
               <motion.p
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.55, delay: 0.22 }}
+                transition={{ duration: 0.55, delay: 0.2 }}
                 className="mt-6 text-[11px] font-bold uppercase tracking-[0.34em] text-[#D94E1F] sm:text-xs"
               >
                 Sahiwal Flagship · A Project of Beaconhouse
@@ -112,7 +103,7 @@ export function StartupSplash({ onComplete }: StartupSplashProps) {
               <motion.h1
                 initial={{ opacity: 0, y: 14, letterSpacing: '0.16em' }}
                 animate={{ opacity: 1, y: 0, letterSpacing: '0.07em' }}
-                transition={{ duration: 0.8, delay: 0.32, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: 0.8, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
                 className="mt-3 font-display text-3xl font-bold uppercase text-[#111827] sm:text-5xl lg:text-6xl"
               >
                 Concordia College
@@ -121,7 +112,7 @@ export function StartupSplash({ onComplete }: StartupSplashProps) {
               <motion.div
                 initial={{ scaleX: 0, opacity: 0 }}
                 animate={{ scaleX: 1, opacity: 1 }}
-                transition={{ duration: 0.75, delay: 0.52, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: 0.75, delay: 0.48, ease: [0.22, 1, 0.36, 1] }}
                 className="my-4 flex w-56 items-center gap-3 sm:w-72"
               >
                 <span className="h-px flex-1 bg-gradient-to-r from-transparent to-[#D94E1F]" />
@@ -132,10 +123,19 @@ export function StartupSplash({ onComplete }: StartupSplashProps) {
               <motion.p
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.68 }}
+                transition={{ duration: 0.6, delay: 0.62 }}
                 className="font-editorial text-lg italic font-semibold text-[#4B5563] sm:text-2xl"
               >
                 “Excellence in Education · Building Bright Futures”
+              </motion.p>
+
+              <motion.p
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.55, delay: 0.76 }}
+                className="mt-4 inline-flex items-center gap-2 rounded-lg border border-[#D94E1F]/25 bg-[#FFF4EE] px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.22em] text-[#B83B14] shadow-2xs"
+              >
+                Powered by Zelqavi Web Studio
               </motion.p>
             </div>
           </div>
@@ -152,16 +152,16 @@ export function StartupSplash({ onComplete }: StartupSplashProps) {
             <motion.div
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, delay: 0.85 }}
+              transition={{ duration: 0.65, delay: 0.72 }}
               className="flex flex-col items-center"
             >
-              <span className="text-[10px] font-semibold uppercase tracking-[0.38em] text-orange-100/90 sm:text-xs">
-                Powered By
+              <span className="text-[11px] font-bold uppercase tracking-[0.36em] text-orange-100 sm:text-xs">
+                Powered by
               </span>
-              <p className="mt-2 font-display text-lg font-bold tracking-[0.18em] text-white sm:text-2xl">
+              <p className="mt-1.5 font-display text-xl font-bold tracking-[0.18em] text-white sm:text-3xl">
                 ZELQAVI WEB STUDIO
               </p>
-              <p className="mt-2 text-[11px] font-medium tracking-wide text-orange-100/90 sm:text-xs">
+              <p className="mt-2 text-[11px] font-medium tracking-wide text-orange-100/95 sm:text-xs">
                 CEO &amp; Founder: Muhammad Umar · College Director: Shahzad
               </p>
             </motion.div>

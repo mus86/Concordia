@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
-import { motion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import { auth, testConnection } from './lib/firebase';
 import {
   DEFAULT_BRANCHES,
@@ -149,93 +149,103 @@ export default function App() {
         )}
 
         <div className="flex-1">
-          {activePage === 'home' && (
-            <HomeView
-              config={siteConfig}
-              notices={notices}
-              onNavigate={navigateToPage}
-              onExploreAsGuest={enterGuestMode}
-            />
-          )}
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activePage}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            >
+              {activePage === 'home' && (
+                <HomeView
+                  config={siteConfig}
+                  notices={notices}
+                  onNavigate={navigateToPage}
+                  onExploreAsGuest={enterGuestMode}
+                />
+              )}
 
-          {activePage === 'about' && (
-            <AboutView
-              config={siteConfig}
-              staffPublic={staffPublic}
-              onNavigate={navigateToPage}
-            />
-          )}
+              {activePage === 'about' && (
+                <AboutView
+                  config={siteConfig}
+                  staffPublic={staffPublic}
+                  onNavigate={navigateToPage}
+                />
+              )}
 
-          {activePage === 'sections' && (
-            <PublicSectionsView
-              portalUser={portalUser}
-              firebaseUser={firebaseUser}
-              guestMode={guestMode}
-              onNavigate={navigateToPage}
-              onAuthenticated={(account) => {
-                setGuestMode(false);
-                setPortalUser(account);
-              }}
-              onExploreAsGuest={() => {
-                setGuestMode(true);
-                navigateToPage('portal');
-              }}
-            />
-          )}
+              {activePage === 'sections' && (
+                <PublicSectionsView
+                  portalUser={portalUser}
+                  firebaseUser={firebaseUser}
+                  guestMode={guestMode}
+                  onNavigate={navigateToPage}
+                  onAuthenticated={(account) => {
+                    setGuestMode(false);
+                    setPortalUser(account);
+                  }}
+                  onExploreAsGuest={() => {
+                    setGuestMode(true);
+                    navigateToPage('portal');
+                  }}
+                />
+              )}
 
-          {activePage === 'gallery' && <GalleryView items={gallery} />}
+              {activePage === 'gallery' && <GalleryView items={gallery} />}
 
-          {activePage === 'locations' && <LocationsView branches={branches} />}
+              {activePage === 'locations' && <LocationsView branches={branches} />}
 
-          {activePage === 'admissions' && (
-            <AdmissionsContactView
-              config={siteConfig}
-              branches={branches}
-              firebaseUser={firebaseUser}
-            />
-          )}
+              {activePage === 'admissions' && (
+                <AdmissionsContactView
+                  config={siteConfig}
+                  branches={branches}
+                  firebaseUser={firebaseUser}
+                />
+              )}
 
-          {activePage === 'portal' && (
-            !authReady ? (
-              <div className="flex min-h-[60vh] items-center justify-center text-sm text-[#6B7280]">
-                Verifying portal session...
-              </div>
-            ) : portalUser ? (
-              <PortalShell
-                user={portalUser}
-                config={siteConfig}
-                branches={branches}
-                gallery={gallery}
-                notices={notices}
-                onRefreshPublic={loadPublicContent}
-                onNavigatePublic={navigateToPage}
-                onSignedOut={() => {
-                  setPortalUser(null);
-                  navigateToPage('home');
-                }}
-              />
-            ) : guestMode ? (
-              <GuestExplorerView
-                config={siteConfig}
-                branches={branches}
-                gallery={gallery}
-                notices={notices}
-                onNavigate={navigateToPage}
-                onExitGuestToSignIn={() => setGuestMode(false)}
-              />
-            ) : (
-              <PortalLogin
-                firebaseUid={firebaseUser?.uid || null}
-                firebaseEmail={firebaseUser?.email || null}
-                firebaseDisplayName={firebaseUser?.displayName || null}
-                onAuthenticated={(account) => {
-                  setGuestMode(false);
-                  setPortalUser(account);
-                }}
-                onExploreAsGuest={() => setGuestMode(true)}
-              />
-            )
-          )}
+              {activePage === 'portal' && (
+                !authReady ? (
+                  <div className="flex min-h-[60vh] items-center justify-center text-sm text-[#6B7280]">
+                    Verifying portal session...
+                  </div>
+                ) : portalUser ? (
+                  <PortalShell
+                    user={portalUser}
+                    config={siteConfig}
+                    branches={branches}
+                    gallery={gallery}
+                    notices={notices}
+                    onRefreshPublic={loadPublicContent}
+                    onNavigatePublic={navigateToPage}
+                    onSignedOut={() => {
+                      setPortalUser(null);
+                      navigateToPage('home');
+                    }}
+                  />
+                ) : guestMode ? (
+                  <GuestExplorerView
+                    config={siteConfig}
+                    branches={branches}
+                    gallery={gallery}
+                    notices={notices}
+                    onNavigate={navigateToPage}
+                    onExitGuestToSignIn={() => setGuestMode(false)}
+                  />
+                ) : (
+                  <PortalLogin
+                    firebaseUid={firebaseUser?.uid || null}
+                    firebaseEmail={firebaseUser?.email || null}
+                    firebaseDisplayName={firebaseUser?.displayName || null}
+                    onAuthenticated={(account) => {
+                      setGuestMode(false);
+                      setPortalUser(account);
+                    }}
+                    onExploreAsGuest={() => setGuestMode(true)}
+                  />
+                )
+              )}
+            </motion.div>
+          </AnimatePresence>
         </div>
 
         <Footer config={siteConfig} onNavigate={navigateToPage} />

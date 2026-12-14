@@ -28,6 +28,7 @@ import {
   X,
   XCircle,
 } from 'lucide-react';
+import { CAMPUS_IMAGES } from '../data/defaultData';
 import { db, handleFirestoreError, OperationType } from '../lib/firebase';
 import {
   createNotification,
@@ -90,6 +91,11 @@ export function PrintableResultCardModal({
 
         {/* Certificate Header */}
         <div className="border-b-2 border-[#D94E1F] pb-5 text-center">
+          <img
+            src={CAMPUS_IMAGES.logo}
+            alt="Concordia College Logo"
+            className="mx-auto mb-3 h-11 w-auto object-contain"
+          />
           <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[#D94E1F]">
             Excellence in Education · 76 Pakpattan Road, Sahiwal
           </p>
@@ -195,7 +201,7 @@ export function PrintableResultCardModal({
             <p className="font-bold text-[#111827]">
               Principal &amp; Director Shahzad
             </p>
-            <p>Concordia College Sahiwal</p>
+            <p>Concordia College Sahiwal · Powered by Zelqavi Web Studio</p>
           </div>
         </div>
       </div>
@@ -292,11 +298,18 @@ export function SectionChatRoom({
     return unsub;
   }, [activeSectionId]);
 
+  const prevSectionRef = useRef<string>('');
+
   // Scroll only inside the message container (never scroll the outer page window)
   useEffect(() => {
     const el = feedScrollRef.current;
-    if (el) {
+    if (!el) return;
+    const isSectionSwitch = prevSectionRef.current !== activeSectionId;
+    prevSectionRef.current = activeSectionId;
+    if (isSectionSwitch) {
       el.scrollTop = el.scrollHeight;
+    } else {
+      el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
     }
   }, [messages.length, activeSectionId]);
 
@@ -549,6 +562,9 @@ export function SectionChatRoom({
                 </button>
               );
             })}
+          </div>
+          <div className="border-t border-[#EAE3DA] bg-[#FAF9F7] px-3 py-2 text-center text-[10px] font-semibold uppercase tracking-wider text-[#6B7280]">
+            Powered by <span className="text-[#075E54]">Zelqavi Web Studio</span>
           </div>
         </aside>
       )}

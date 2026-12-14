@@ -112,8 +112,17 @@ export function HomeView({ config, notices, onNavigate, onExploreAsGuest }: Home
             transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
             className="lg:col-span-6"
           >
-            <div className="inline-flex items-center gap-2 rounded-md border border-[#D94E1F]/25 bg-[#FFF4EE] px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#B83B14]">
-              Concordia College Sahiwal · A Project of Beaconhouse
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="inline-flex items-center gap-2 rounded-lg border border-[#EAE3DA] bg-white px-3 py-1.5 shadow-2xs">
+                <img
+                  src={CAMPUS_IMAGES.logo}
+                  alt="Concordia College Logo"
+                  className="h-6 w-auto object-contain"
+                />
+              </div>
+              <div className="inline-flex items-center gap-2 rounded-md border border-[#D94E1F]/25 bg-[#FFF4EE] px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#B83B14]">
+                Concordia College Sahiwal · A Project of Beaconhouse
+              </div>
             </div>
             <h1 className="mt-5 font-display text-3xl font-bold leading-tight tracking-tight text-[#111827] sm:text-5xl lg:text-[3.25rem]">
               {config.heroTitle}
@@ -231,7 +240,7 @@ export function HomeView({ config, notices, onNavigate, onExploreAsGuest }: Home
               <span className="font-semibold text-white">76 Pakpattan Road, Sahiwal</span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-orange-100">Helpline</span>
+              <span className="text-orange-100">Helpline · Powered by Zelqavi Web Studio</span>
               <span className="font-mono font-bold tabular-nums text-white">{config.contactPhone}</span>
             </div>
           </div>
@@ -755,9 +764,18 @@ export function AboutView({ config, staffPublic, onNavigate }: AboutViewProps) {
       {/* Upper Crisp White Header Banner */}
       <section className="border-b border-[#EAE3DA] bg-concordia-hero-surface py-14 lg:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#D94E1F]">
-            Institutional Profile
-          </p>
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="inline-flex items-center rounded-lg border border-[#EAE3DA] bg-white px-3 py-1.5 shadow-2xs">
+              <img
+                src={CAMPUS_IMAGES.logo}
+                alt="Concordia College Logo"
+                className="h-6 w-auto object-contain"
+              />
+            </div>
+            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#D94E1F]">
+              Institutional Profile · Powered by Zelqavi Web Studio
+            </p>
+          </div>
           <h1 className="mt-3 font-display text-3xl font-bold text-[#111827] sm:text-5xl">
             About Concordia College Sahiwal
           </h1>

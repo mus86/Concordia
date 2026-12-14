@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   ChevronDown,
-  ChevronRight,
   Edit3,
   Eye,
   Folder,
@@ -519,72 +519,88 @@ export function StudentManager({
       </div>
 
       {/* Student Profile & History Inspector Modal */}
-      {inspectStudent && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#EAE3DA] bg-white p-6 shadow-2xl">
-            <div className="flex items-start justify-between border-b border-[#EAE3DA] pb-4">
-              <div>
-                <p className="font-mono text-xs font-bold text-[#D94E1F]">
-                  {inspectStudent.studentCode} · {inspectStudent.rollNo}
-                </p>
-                <h3 className="mt-1 font-display text-xl font-bold text-[#111827]">{inspectStudent.name}</h3>
-                <p className="text-xs text-[#6B7280]">
-                  {inspectStudent.year} · {inspectStudent.sectionName} · {inspectStudent.stream}
-                </p>
+      <AnimatePresence>
+        {inspectStudent && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.16 }}
+            onClick={() => setInspectStudent(null)}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: 8 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.97, y: 6 }}
+              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+              onClick={(e) => e.stopPropagation()}
+              className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#EAE3DA] bg-white p-6 shadow-2xl"
+            >
+              <div className="flex items-start justify-between border-b border-[#EAE3DA] pb-4">
+                <div>
+                  <p className="font-mono text-xs font-bold text-[#D94E1F]">
+                    {inspectStudent.studentCode} · {inspectStudent.rollNo}
+                  </p>
+                  <h3 className="mt-1 font-display text-xl font-bold text-[#111827]">{inspectStudent.name}</h3>
+                  <p className="text-xs text-[#6B7280]">
+                    {inspectStudent.year} · {inspectStudent.sectionName} · {inspectStudent.stream}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setInspectStudent(null)}
+                  className="rounded-lg border border-[#EAE3DA] p-1.5 text-[#374151] hover:text-[#D94E1F]"
+                >
+                  <X className="h-4 w-4" />
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => setInspectStudent(null)}
-                className="rounded-lg border border-[#EAE3DA] p-1.5 text-[#374151] hover:text-[#D94E1F]"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
 
-            <div className="mt-4 grid gap-3 text-xs text-[#374151] sm:grid-cols-2">
-              <p><span className="text-[#6B7280]">Guardian:</span> {inspectStudent.guardianName || '—'}</p>
-              <p><span className="text-[#6B7280]">Phone:</span> {inspectStudent.phone || '—'}</p>
-              <p><span className="text-[#6B7280]">Admission Date:</span> {inspectStudent.admissionDate || '—'}</p>
-              <p><span className="text-[#6B7280]">Address:</span> {inspectStudent.address || '—'}</p>
-            </div>
-
-            <div className="mt-5 border-t border-[#EAE3DA] pt-4">
-              <h4 className="text-xs font-bold uppercase tracking-widest text-[#D94E1F]">
-                Attendance History
-              </h4>
-              <div className="mt-2 space-y-1 text-xs">
-                {attendance
-                  .filter((a) => a.studentId === inspectStudent.id)
-                  .slice(0, 8)
-                  .map((a) => (
-                    <div key={a.id} className="flex justify-between rounded bg-[#FAF9F7] px-3 py-1.5">
-                      <span className="font-mono text-[#374151]">{a.date}</span>
-                      <span className="capitalize font-semibold text-[#111827]">{a.status}</span>
-                    </div>
-                  ))}
+              <div className="mt-4 grid gap-3 text-xs text-[#374151] sm:grid-cols-2">
+                <p><span className="text-[#6B7280]">Guardian:</span> {inspectStudent.guardianName || '—'}</p>
+                <p><span className="text-[#6B7280]">Phone:</span> {inspectStudent.phone || '—'}</p>
+                <p><span className="text-[#6B7280]">Admission Date:</span> {inspectStudent.admissionDate || '—'}</p>
+                <p><span className="text-[#6B7280]">Address:</span> {inspectStudent.address || '—'}</p>
               </div>
-            </div>
 
-            <div className="mt-5 border-t border-[#EAE3DA] pt-4">
-              <h4 className="text-xs font-bold uppercase tracking-widest text-[#D94E1F]">
-                Results History
-              </h4>
-              <div className="mt-2 space-y-1 text-xs">
-                {results
-                  .filter((r) => r.studentId === inspectStudent.id)
-                  .map((r) => (
-                    <div key={r.id} className="flex justify-between rounded bg-[#FAF9F7] px-3 py-1.5">
-                      <span className="text-[#374151]">{r.examName}</span>
-                      <span className="font-mono font-bold text-[#D94E1F]">
-                        {r.obtainedMarks}/{r.totalMarks} ({r.percentage.toFixed(1)}% · {r.grade})
-                      </span>
-                    </div>
-                  ))}
+              <div className="mt-5 border-t border-[#EAE3DA] pt-4">
+                <h4 className="text-xs font-bold uppercase tracking-widest text-[#D94E1F]">
+                  Attendance History
+                </h4>
+                <div className="mt-2 space-y-1 text-xs">
+                  {attendance
+                    .filter((a) => a.studentId === inspectStudent.id)
+                    .slice(0, 8)
+                    .map((a) => (
+                      <div key={a.id} className="flex justify-between rounded bg-[#FAF9F7] px-3 py-1.5">
+                        <span className="font-mono text-[#374151]">{a.date}</span>
+                        <span className="capitalize font-semibold text-[#111827]">{a.status}</span>
+                      </div>
+                    ))}
+                </div>
               </div>
-            </div>
-          </div>
-        </div>
-      )}
+
+              <div className="mt-5 border-t border-[#EAE3DA] pt-4">
+                <h4 className="text-xs font-bold uppercase tracking-widest text-[#D94E1F]">
+                  Results History
+                </h4>
+                <div className="mt-2 space-y-1 text-xs">
+                  {results
+                    .filter((r) => r.studentId === inspectStudent.id)
+                    .map((r) => (
+                      <div key={r.id} className="flex justify-between rounded bg-[#FAF9F7] px-3 py-1.5">
+                        <span className="text-[#374151]">{r.examName}</span>
+                        <span className="font-mono font-bold text-[#D94E1F]">
+                          {r.obtainedMarks}/{r.totalMarks} ({r.percentage.toFixed(1)}% · {r.grade})
+                        </span>
+                      </div>
+                    ))}
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
@@ -1328,7 +1344,7 @@ export function SectionManager({
           <button
             type="button"
             onClick={() => setFolder1Open((p) => !p)}
-            className="flex w-full items-center justify-between border-b border-[#EAE3DA] bg-[#FFFDFB] px-5 py-4 text-left hover:bg-[#FFF4EE]/40"
+            className="flex w-full items-center justify-between border-b border-[#EAE3DA] bg-[#FFFDFB] px-5 py-4 text-left hover:bg-[#FFF4EE]/40 active:scale-100"
           >
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#D94E1F]/30 bg-[#FFF4EE] text-[#D94E1F]">
@@ -1341,17 +1357,27 @@ export function SectionManager({
                 <p className="text-xs text-[#6B7280]">I1–I7 Separate Intermediate Classes</p>
               </div>
             </div>
-            {folder1Open ? (
-              <ChevronDown className="h-5 w-5 text-[#D94E1F]" />
-            ) : (
-              <ChevronRight className="h-5 w-5 text-[#6B7280]" />
-            )}
+            <ChevronDown
+              className={`h-5 w-5 transition-transform duration-200 ${
+                folder1Open ? 'rotate-0 text-[#D94E1F]' : '-rotate-90 text-[#6B7280]'
+              }`}
+            />
           </button>
-          {folder1Open && (
-            <div className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-3">
-              {year1Sections.map(renderAdminSectionCard)}
-            </div>
-          )}
+          <AnimatePresence initial={false}>
+            {folder1Open && (
+              <motion.div
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: 'auto', opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                className="overflow-hidden"
+              >
+                <div className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-3">
+                  {year1Sections.map(renderAdminSectionCard)}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       )}
 
@@ -1361,7 +1387,7 @@ export function SectionManager({
           <button
             type="button"
             onClick={() => setFolder2Open((p) => !p)}
-            className="flex w-full items-center justify-between border-b border-[#EAE3DA] bg-[#FFF8F4] px-5 py-4 text-left hover:bg-[#FFF4EE]"
+            className="flex w-full items-center justify-between border-b border-[#EAE3DA] bg-[#FFF8F4] px-5 py-4 text-left hover:bg-[#FFF4EE] active:scale-100"
           >
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#D94E1F] text-white">
@@ -1376,17 +1402,27 @@ export function SectionManager({
                 </p>
               </div>
             </div>
-            {folder2Open ? (
-              <ChevronDown className="h-5 w-5 text-[#D94E1F]" />
-            ) : (
-              <ChevronRight className="h-5 w-5 text-[#6B7280]" />
-            )}
+            <ChevronDown
+              className={`h-5 w-5 transition-transform duration-200 ${
+                folder2Open ? 'rotate-0 text-[#D94E1F]' : '-rotate-90 text-[#6B7280]'
+              }`}
+            />
           </button>
-          {folder2Open && (
-            <div className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-3">
-              {year2Sections.map(renderAdminSectionCard)}
-            </div>
-          )}
+          <AnimatePresence initial={false}>
+            {folder2Open && (
+              <motion.div
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: 'auto', opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                className="overflow-hidden"
+              >
+                <div className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-3">
+                  {year2Sections.map(renderAdminSectionCard)}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       )}
     </div>

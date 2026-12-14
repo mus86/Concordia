@@ -34,7 +34,7 @@ export const CAMPUS_IMAGES = {
 
 export const DEFAULT_SITE_CONFIG: SiteConfig = {
   collegeName: 'Concordia College Sahiwal',
-  portalBrand: 'Zelqavi WebStudio Academic Suite',
+  portalBrand: 'Powered by Zelqavi Web Studio',
   tagline: 'Excellence in Education · Building Bright Futures',
   heroTitle: 'Shaping Tomorrow’s Scholars at Concordia College Sahiwal',
   heroSubtitle:

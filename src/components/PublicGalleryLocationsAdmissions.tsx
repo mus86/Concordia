@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import type { User } from 'firebase/auth';
 import {
   CheckCircle2,
@@ -14,6 +15,7 @@ import {
   ShieldCheck,
   X,
 } from 'lucide-react';
+import { CAMPUS_IMAGES } from '../data/defaultData';
 import { signInWithGoogle } from '../lib/firebase';
 import { submitInquiry } from '../services/collegeService';
 import type { Branch, GalleryItem, SiteConfig } from '../types/college';
@@ -43,9 +45,18 @@ export function GalleryView({ items }: GalleryViewProps) {
       {/* Upper Crisp White Header */}
       <section className="border-b border-[#EAE3DA] bg-concordia-hero-surface py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#D94E1F]">
-            Campus Visual Archive
-          </p>
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="inline-flex items-center rounded-lg border border-[#EAE3DA] bg-white px-3 py-1.5 shadow-2xs">
+              <img
+                src={CAMPUS_IMAGES.logo}
+                alt="Concordia College Logo"
+                className="h-6 w-auto object-contain"
+              />
+            </div>
+            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#D94E1F]">
+              Campus Visual Archive · Powered by Zelqavi Web Studio
+            </p>
+          </div>
           <h1 className="mt-3 font-display text-3xl font-bold text-[#111827] sm:text-5xl">
             Photo Gallery &amp; Event Albums
           </h1>
@@ -120,44 +131,58 @@ export function GalleryView({ items }: GalleryViewProps) {
       </section>
 
       {/* Lightbox Modal */}
-      {selectedItem && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
-          role="dialog"
-          aria-modal="true"
-        >
-          <div className="relative max-h-[90vh] w-full max-w-4xl overflow-hidden rounded-2xl border border-[#EAE3DA] bg-white shadow-2xl">
-            <button
-              type="button"
-              onClick={() => setSelectedItem(null)}
-              aria-label="Close lightbox"
-              className="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-lg bg-white/90 text-[#111827] shadow-sm hover:text-[#D94E1F]"
+      <AnimatePresence>
+        {selectedItem && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            onClick={() => setSelectedItem(null)}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+            role="dialog"
+            aria-modal="true"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: 10 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 8 }}
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative max-h-[90vh] w-full max-w-4xl overflow-hidden rounded-2xl border border-[#EAE3DA] bg-white shadow-2xl"
             >
-              <X className="h-5 w-5" />
-            </button>
-            <div className="max-h-[68vh] overflow-hidden bg-[#111827]">
-              <ResilientImage
-                src={selectedItem.imageUrl}
-                alt={selectedItem.title}
-                className="mx-auto max-h-[68vh] w-full object-contain"
-              />
-            </div>
-            <div className="p-6">
-              <div className="flex items-center gap-2 text-xs text-[#6B7280]">
-                <span className="font-semibold text-[#D94E1F]">{selectedItem.album}</span>
-                {selectedItem.eventDate && (
-                  <>
-                    <span aria-hidden="true">·</span>
-                    <span className="font-mono tabular-nums">{selectedItem.eventDate}</span>
-                  </>
-                )}
+              <button
+                type="button"
+                onClick={() => setSelectedItem(null)}
+                aria-label="Close lightbox"
+                className="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-lg bg-white/90 text-[#111827] shadow-sm hover:text-[#D94E1F]"
+              >
+                <X className="h-5 w-5" />
+              </button>
+              <div className="max-h-[68vh] overflow-hidden bg-[#111827]">
+                <ResilientImage
+                  src={selectedItem.imageUrl}
+                  alt={selectedItem.title}
+                  className="mx-auto max-h-[68vh] w-full object-contain"
+                />
               </div>
-              <h3 className="mt-1 font-display text-xl font-bold text-[#111827]">{selectedItem.title}</h3>
-              <p className="mt-2 text-sm text-[#4B5563]">{selectedItem.caption}</p>
-            </div>
-          </div>
-        </div>
-      )}
+              <div className="p-6">
+                <div className="flex items-center gap-2 text-xs text-[#6B7280]">
+                  <span className="font-semibold text-[#D94E1F]">{selectedItem.album}</span>
+                  {selectedItem.eventDate && (
+                    <>
+                      <span aria-hidden="true">·</span>
+                      <span className="font-mono tabular-nums">{selectedItem.eventDate}</span>
+                    </>
+                  )}
+                </div>
+                <h3 className="mt-1 font-display text-xl font-bold text-[#111827]">{selectedItem.title}</h3>
+                <p className="mt-2 text-sm text-[#4B5563]">{selectedItem.caption}</p>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
@@ -215,9 +240,18 @@ export function LocationsView({ branches }: LocationsViewProps) {
     <div className="bg-concordia-canvas text-[#111827]">
       <section className="border-b border-[#EAE3DA] bg-concordia-hero-surface py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#D94E1F]">
-            Campus Directory &amp; Locator
-          </p>
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="inline-flex items-center rounded-lg border border-[#EAE3DA] bg-white px-3 py-1.5 shadow-2xs">
+              <img
+                src={CAMPUS_IMAGES.logo}
+                alt="Concordia College Logo"
+                className="h-6 w-auto object-contain"
+              />
+            </div>
+            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#D94E1F]">
+              Campus Directory &amp; Locator · Powered by Zelqavi Web Studio
+            </p>
+          </div>
           <h1 className="mt-3 font-display text-3xl font-bold text-[#111827] sm:text-5xl">
             Concordia College Branches Across Punjab
           </h1>
@@ -580,9 +614,18 @@ export function AdmissionsContactView({ config, branches, firebaseUser }: Admiss
     <div className="bg-concordia-canvas text-[#111827]">
       <section className="border-b border-[#EAE3DA] bg-concordia-hero-surface py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#D94E1F]">
-            Admissions &amp; Inquiries
-          </p>
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="inline-flex items-center rounded-lg border border-[#EAE3DA] bg-white px-3 py-1.5 shadow-2xs">
+              <img
+                src={CAMPUS_IMAGES.logo}
+                alt="Concordia College Logo"
+                className="h-6 w-auto object-contain"
+              />
+            </div>
+            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#D94E1F]">
+              Admissions &amp; Inquiries · Powered by Zelqavi Web Studio
+            </p>
+          </div>
           <h1 className="mt-3 font-display text-3xl font-bold text-[#111827] sm:text-5xl">
             Apply to Concordia College Sahiwal
           </h1>

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   collection,
   limit,
@@ -152,37 +153,48 @@ export function PortalShell({
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
   }, []);
 
-  const loadPortalData = useCallback(async () => {
-    setLoading(true);
-    try {
-      const [secList, stuList, attList, lvList, resList] = await Promise.all([
-        fetchSections(),
-        fetchStudents(user),
-        fetchAttendance(user),
-        fetchLeaveApplications(user),
-        fetchResults(user),
-      ]);
-      setSections(secList);
-      setStudents(stuList);
-      setAttendance(attList);
-      setLeaves(lvList);
-      setResults(resList);
+  const loadPortalData = useCallback(
+    async (silent = false) => {
+      if (!silent) setLoading(true);
+      try {
+        const [secList, stuList, attList, lvList, resList] = await Promise.all([
+          fetchSections(),
+          fetchStudents(user),
+          fetchAttendance(user),
+          fetchLeaveApplications(user),
+          fetchResults(user),
+        ]);
+        setSections(secList);
+        setStudents(stuList);
+        setAttendance(attList);
+        setLeaves(lvList);
+        setResults(resList);
 
-      if (user.role === 'super_admin' || user.role === 'admin' || user.role === 'teacher' || user.role === 'incharge' || user.role === 'result_editor') {
-        const stfList = await fetchStaffRecords(user);
-        setStaffRecords(stfList);
+        if (
+          user.role === 'super_admin' ||
+          user.role === 'admin' ||
+          user.role === 'teacher' ||
+          user.role === 'incharge' ||
+          user.role === 'result_editor'
+        ) {
+          const stfList = await fetchStaffRecords(user);
+          setStaffRecords(stfList);
+        }
+        if (user.role === 'super_admin' || user.role === 'admin') {
+          const inqList = await fetchInquiries();
+          setInquiries(inqList);
+        }
+      } finally {
+        if (!silent) setLoading(false);
       }
-      if (user.role === 'super_admin' || user.role === 'admin') {
-        const inqList = await fetchInquiries();
-        setInquiries(inqList);
-      }
-    } finally {
-      setLoading(false);
-    }
-  }, [user]);
+    },
+    [user],
+  );
+
+  const reloadPortalQuietly = useCallback(() => loadPortalData(true), [loadPortalData]);
 
   useEffect(() => {
-    loadPortalData();
+    loadPortalData(false);
   }, [loadPortalData]);
 
   // Live Notifications listener (Admin reads all; students/staff merge global + section alerts)
@@ -354,7 +366,7 @@ export function PortalShell({
     setSyncMessage(null);
     try {
       await seedInitialCollegeDatabase(user.uid, user.displayName);
-      await Promise.all([loadPortalData(), onRefreshPublic()]);
+      await Promise.all([reloadPortalQuietly(), onRefreshPublic()]);
       setSeedDone(true);
     } finally {
       setSeeding(false);
@@ -366,7 +378,7 @@ export function PortalShell({
     setSyncMessage(null);
     try {
       await syncOfficialClassesAndFaculty();
-      await Promise.all([loadPortalData(), onRefreshPublic()]);
+      await Promise.all([reloadPortalQuietly(), onRefreshPublic()]);
       setSyncMessage(
         'Synced official 1st Year (I1–I7), 2nd Year (K1–K7), Principal Irfan Ahmad, Vice Principal Mr. Imran, and Class Incharge Mr. Imtiaz (K1 & K2).',
       );
@@ -381,6 +393,13 @@ export function PortalShell({
         {/* Sidebar */}
         <aside className="no-print border-b border-[#EAE3DA] bg-white p-4 lg:min-h-[82vh] lg:w-64 lg:shrink-0 lg:border-b-0 lg:border-r">
           <div className="border-b border-[#EAE3DA] pb-4">
+            <div className="mb-3 flex items-center gap-2.5 rounded-xl border border-[#EAE3DA] bg-[#FAF9F7] p-2">
+              <img
+                src={CAMPUS_IMAGES.logo}
+                alt="Concordia College Logo"
+                className="h-7 w-auto object-contain"
+              />
+            </div>
             <p className="text-[11px] font-bold uppercase tracking-widest text-[#D94E1F]">
               {effectiveRole.replace('_', ' ')} Portal
             </p>
@@ -390,7 +409,7 @@ export function PortalShell({
             <p className="truncate text-xs text-[#6B7280]">{user.email}</p>
           </div>
 
-          <nav className="mt-4 flex gap-1.5 overflow-x-auto pb-2 lg:flex-col lg:overflow-visible lg:pb-0">
+          <nav className="mt-4 flex gap-1.5 overflow-x-auto scroll-smooth pb-2 lg:flex-col lg:overflow-visible lg:pb-0">
             {navItems.map((item) => {
               const Icon = item.icon;
               const active = activeTab === item.id;
@@ -424,6 +443,9 @@ export function PortalShell({
               <LogOut className="h-4 w-4" />
               Sign Out
             </button>
+            <p className="mt-4 text-center text-[10px] font-semibold uppercase tracking-wider text-[#6B7280]">
+              Powered by <span className="text-[#D94E1F]">Zelqavi Web Studio</span>
+            </p>
           </div>
         </aside>
 
@@ -433,7 +455,7 @@ export function PortalShell({
           <div className="no-print mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-[#EAE3DA] pb-4">
             <div>
               <p className="text-xs font-medium text-[#6B7280]">
-                Concordia College Sahiwal · Management Workspace
+                Concordia College Sahiwal · Powered by Zelqavi Web Studio
               </p>
               <h1 className="font-display text-2xl font-bold text-[#111827]">
                 {navItems.find((i) => i.id === activeTab)?.label || 'Workspace'}
@@ -521,7 +543,14 @@ export function PortalShell({
               ))}
             </div>
           ) : (
-            <>
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeTab}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+              >
               {/* Overview Tab */}
               {activeTab === 'overview' && (
                 <div className="space-y-6">
@@ -844,7 +873,7 @@ export function PortalShell({
                     students={students}
                     attendance={attendance}
                     results={results}
-                    onReload={loadPortalData}
+                    onReload={reloadPortalQuietly}
                   />
                 ) : (
                   <div className="rounded-2xl border border-[#EAE3DA] bg-white p-5 shadow-xs">
@@ -906,7 +935,7 @@ export function PortalShell({
                 <AdmissionInquiriesManager
                   inquiries={inquiries}
                   sections={effectiveSections}
-                  onReload={loadPortalData}
+                  onReload={reloadPortalQuietly}
                 />
               )}
 
@@ -914,7 +943,7 @@ export function PortalShell({
                 <StaffManager
                   sections={effectiveSections}
                   staffRecords={staffRecords}
-                  onReload={loadPortalData}
+                  onReload={reloadPortalQuietly}
                   onRefreshPublic={onRefreshPublic}
                 />
               )}
@@ -924,7 +953,7 @@ export function PortalShell({
                   sections={effectiveSections}
                   staffRecords={staffRecords}
                   students={students}
-                  onReload={loadPortalData}
+                  onReload={reloadPortalQuietly}
                   onRefreshPublic={onRefreshPublic}
                   onOpenSectionChat={openSectionChat}
                 />
@@ -936,7 +965,7 @@ export function PortalShell({
                   sections={effectiveSections}
                   students={students}
                   attendance={attendance}
-                  onReload={loadPortalData}
+                  onReload={reloadPortalQuietly}
                 />
               )}
 
@@ -945,7 +974,7 @@ export function PortalShell({
                   user={effectiveUser}
                   students={students}
                   results={results}
-                  onReload={loadPortalData}
+                  onReload={reloadPortalQuietly}
                 />
               )}
 
@@ -954,7 +983,7 @@ export function PortalShell({
                   user={effectiveUser}
                   studentSelf={studentSelf}
                   leaves={leaves}
-                  onReload={loadPortalData}
+                  onReload={reloadPortalQuietly}
                 />
               )}
 
@@ -981,14 +1010,15 @@ export function PortalShell({
                   branches={branches}
                   inquiries={inquiries}
                   onReload={async () => {
-                    await Promise.all([loadPortalData(), onRefreshPublic()]);
+                    await Promise.all([reloadPortalQuietly(), onRefreshPublic()]);
                   }}
                   onOpenInquiries={() => selectTab('inquiries')}
                 />
               )}
 
               {activeTab === 'blueprint' && isTrueAdmin && <SqlAndDeployReference />}
-            </>
+              </motion.div>
+            </AnimatePresence>
           )}
         </main>
       </div>

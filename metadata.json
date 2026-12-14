@@ -1,6 +1,6 @@
 {
   "name": "Concordia College Sahiwal",
-  "description": "Official institutional website, Punjab campus locator, and College Management System for Concordia College Sahiwal, powered by Zelqavi WebStudio.",
+  "description": "Official institutional website, Punjab campus locator, and College Management System for Concordia College Sahiwal, powered by Zelqavi Web Studio.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

@@ -236,6 +236,9 @@ export function PortalLogin({
               Explore as Guest
             </button>
           </div>
+          <p className="mt-4 border-t border-white/20 pt-3 text-center text-[11px] font-semibold tracking-wider text-orange-100">
+            Powered by Zelqavi Web Studio
+          </p>
         </div>
       </div>
     </div>
