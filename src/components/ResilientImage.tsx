@@ -15,8 +15,9 @@ export function ResilientImage({
   fallbackLabel = 'Concordia College Sahiwal',
 }: ResilientImageProps) {
   const [failed, setFailed] = useState(false);
+  const resolvedSrc = src?.startsWith('/src/assets/') ? `.${src}` : src;
 
-  if (!src || failed) {
+  if (!resolvedSrc || failed) {
     return (
       <div
         role="img"
@@ -33,7 +34,7 @@ export function ResilientImage({
 
   return (
     <img
-      src={src}
+      src={resolvedSrc}
       alt={alt}
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
